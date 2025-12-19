@@ -1,0 +1,604 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Accueil - Boutique Naturelle";
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --accent-gold: #B8860B;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+            --warm-white: #FFF8E7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--warm-white);
+            color: var(--dark-brown);
+        }
+
+        /* Hero Section avec image transparente */
+        .hero-section {
+            position: relative;
+            height: 600px;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary-amber) 0%, var(--secondary-green) 100%);
+        }
+
+        .hero-bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('/images/hero-oils.jpg'); /* L'image fournie */
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .btn-hero {
+            background-color: var(--accent-gold);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            animation: fadeInUp 1.4s ease-out;
+            display: inline-block;
+        }
+
+        .btn-hero:hover {
+            background-color: white;
+            color: var(--accent-gold);
+            border-color: var(--accent-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-amber) !important;
+        }
+
+        .nav-link {
+            color: var(--dark-brown) !important;
+            font-weight: 500;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-amber) !important;
+        }
+
+        .search-bar {
+            width: 400px;
+            border-radius: 30px;
+            border: 2px solid var(--light-cream);
+            padding: 8px 20px;
+        }
+
+        .search-bar:focus {
+            border-color: var(--primary-amber);
+            outline: none;
+            box-shadow: 0 0 10px rgba(212, 166, 80, 0.2);
+        }
+
+        .cart-icon {
+            position: relative;
+            color: var(--primary-amber);
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .cart-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: linear-gradient(135deg, var(--accent-gold), var(--primary-amber));
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            border: none;
+            margin-top: 10px;
+        }
+
+        .dropdown-item {
+            transition: all 0.3s;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--light-cream);
+            transform: translateX(5px);
+        }
+
+        /* Section Catégories */
+        .categories-section {
+            padding: 80px 0;
+            background-color: var(--light-cream);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-brown);
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background-color: var(--primary-amber);
+            margin: 20px auto;
+            border-radius: 2px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .category-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .category-content {
+            padding: 25px;
+            text-align: center;
+        }
+
+        .category-content h3 {
+            color: var(--dark-brown);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .category-content p {
+            color: var(--secondary-green);
+            font-size: 1rem;
+        }
+
+        /* Section Produits Mis en Avant */
+        .featured-products {
+            padding: 80px 0;
+            background-color: var(--warm-white);
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--accent-gold);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+
+        .product-content {
+            padding: 20px;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-brown);
+            margin-bottom: 10px;
+            min-height: 50px;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-amber);
+            margin-bottom: 15px;
+        }
+
+        .product-rating {
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+        }
+
+        .btn-add-cart {
+            width: 100%;
+            background-color: var(--secondary-green);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-add-cart:hover {
+            background-color: var(--primary-amber);
+            transform: scale(1.02);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--dark-brown);
+            color: white;
+            padding: 50px 0 20px;
+        }
+
+        .footer h5 {
+            color: var(--primary-amber);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .footer a:hover {
+            color: var(--primary-amber);
+        }
+
+        .social-icons a {
+            color: white;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            transition: color 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary-amber);
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+            .search-bar {
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-leaf"></i> NatureBoutique
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Produits">Produits</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Categories">Catégories</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Contact">Contact</a></li>
+                </ul>
+                <form class="d-flex" action="/Produits/Search" method="get">
+                    <input class="form-control search-bar" type="search" name="q" placeholder="Rechercher un produit..." aria-label="Search">
+                </form>
+                <div class="ms-3 d-flex align-items-center gap-3">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <div class="dropdown">
+                            <a class="nav-link dropdown-toggle d-inline-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user-circle me-2"></i> @User.Identity.Name
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/Account/Profile"><i class="fas fa-user me-2"></i> Mon Profil</a></li>
+                                <li><a class="dropdown-item" href="/Panier"><i class="fas fa-shopping-cart me-2"></i> Mon Panier</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline w-100">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item text-danger w-100 text-start border-0 bg-transparent">
+                                            <i class="fas fa-sign-out-alt me-2"></i> Déconnexion
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                        <a href="/Panier" class="cart-icon position-relative text-decoration-none">
+                            <i class="fas fa-shopping-cart" style="font-size: 1.5rem; color: var(--primary-amber);"></i>
+                            @if (ViewBag.CartCount > 0)
+                            {
+                                <span class="cart-badge">@ViewBag.CartCount</span>
+                            }
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/Account/Login" class="btn btn-outline-primary">
+                            <i class="fas fa-sign-in-alt me-2"></i> Connexion
+                        </a>
+                        <a href="/Account/Register" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i> Inscription
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-bg-image"></div>
+        <div class="hero-content">
+            <div>
+                <h1>Découvrez la Beauté Naturelle</h1>
+                <p>Huiles essentielles et produits bio de qualité premium</p>
+                <a href="/Produits" class="btn-hero">Explorer nos produits</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Catégories -->
+    <section class="categories-section">
+        <div class="container">
+            <h2 class="section-title">Nos Catégories</h2>
+            <div class="row">
+                @foreach (var categorie in Model.Categories)
+                {
+                    <div class="col-md-3 col-sm-6">
+                        <div class="category-card" onclick="window.location.href='/Produits/Categorie/@categorie.IdCategorie'">
+                            <img src="@(categorie.UrlImage ?? "/images/default-category.jpg")" alt="@categorie.Nom" class="category-image">
+                            <div class="category-content">
+                                <h3>@categorie.Nom</h3>
+                                <p>@categorie.Description</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Produits Mis en Avant -->
+    <section class="featured-products">
+        <div class="container">
+            <h2 class="section-title">Produits Populaires</h2>
+            <div class="row">
+                @foreach (var produit in Model.ProduitsMisEnAvant)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="product-card">
+                            <span class="product-badge">Populaire</span>
+                            <a href="/Produits/Details/@produit.IdProduit">
+                                <img src="@(produit.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg")"
+                                     alt="@produit.Nom" class="product-image">
+                            </a>
+                            <div class="product-content">
+                                <h4 class="product-title">@produit.Nom</h4>
+                                <div class="product-rating">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                    <span class="text-muted ms-2">(@produit.Avis.Count avis)</span>
+                                </div>
+                                <div class="product-price">
+                                    <span style="font-size: 1.8rem; font-weight: 700; color: var(--primary-amber);">
+                                        @produit.PrixBase.ToString("N2")
+                                    </span>
+                                    <span style="font-size: 1rem; color: var(--secondary-green); margin-left: 5px;">DH</span>
+                                </div>
+                                <button class="btn-add-cart" onclick="addToCart(@produit.IdProduit)">
+                                    <i class="fas fa-cart-plus"></i> Ajouter au panier
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-leaf"></i> NatureBoutique</h5>
+                    <p>Votre boutique de produits naturels et bio de qualité. Nous sélectionnons les meilleurs produits pour votre bien-être.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5>Liens Rapides</h5>
+                    <a href="/About">À propos</a>
+                    <a href="/Produits">Nos produits</a>
+                    <a href="/Contact">Contact</a>
+                    <a href="/CGV">Conditions générales</a>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact</h5>
+                    <p><i class="fas fa-map-marker-alt"></i> Tétouan, Maroc</p>
+                    <p><i class="fas fa-phone"></i> +212 600 000 000</p>
+                    <p><i class="fas fa-envelope"></i> contact@natureboutique.ma</p>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.2); margin: 30px 0;">
+            <div class="text-center">
+                <p>&copy; 2025 NatureBoutique. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addToCart(productId) {
+            if (!@(User.Identity.IsAuthenticated ? "true" : "false")) {
+                window.location.href = '/Account/Login';
+                return;
+            }
+            
+            fetch(`/Panier/Add?productId=${productId}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '',
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Mettre à jour le badge du panier
+                    const cartBadge = document.querySelector('.cart-badge');
+                    if (cartBadge) {
+                        const currentCount = parseInt(cartBadge.textContent) || 0;
+                        cartBadge.textContent = currentCount + 1;
+                    }
+                    alert('Produit ajouté au panier!');
+                } else {
+                    alert(data.message || 'Erreur lors de l\'ajout au panier');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Erreur lors de l\'ajout au panier');
+            });
+        }
+    </script>
+</body>
+</html>

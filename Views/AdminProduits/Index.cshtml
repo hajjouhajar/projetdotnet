@@ -1,0 +1,159 @@
+﻿@model List<Produit>
+@{
+    ViewData["Title"] = "Gestion des Produits";
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --accent-gold: #B8860B;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+        }
+
+        body {
+            background-color: var(--light-cream);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-admin {
+            background-color: var(--primary-amber);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+            .btn-admin:hover {
+                background-color: var(--accent-gold);
+                color: white;
+            }
+
+        .table-custom {
+            width: 100%;
+        }
+
+            .table-custom th {
+                background-color: var(--light-cream);
+                color: var(--dark-brown);
+                font-weight: 600;
+                padding: 15px;
+            }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="admin-header">
+            <h1><i class="fas fa-box"></i> Gestion des Produits</h1>
+            <a href="/Admin/Produits/Create" class="btn-admin">
+                Nouveau Produit
+            </a>
+
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="content-card">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Catégorie</th>
+                        <th>Prix</th>
+                        <th>Stock</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var produit in Model)
+                    {
+                        <tr>
+                            <td>@produit.IdProduit</td>
+                            <td>@produit.Nom</td>
+                            <td>@produit.Categorie?.Nom</td>
+                            <td>@produit.PrixBase.ToString("N2") DH</td>
+                            <td>@(produit.Variantes.FirstOrDefault()?.QuantiteStock ?? 0)</td>
+                            <td>
+                                @if (produit.EstSupprime)
+                                {
+                                    <span class="badge bg-danger">Supprimé</span>
+                                }
+                                else if (produit.EstMisEnAvant)
+                                {
+                                    <span class="badge bg-success">Mis en avant</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Normal</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="/Admin/Produits/Edit/@produit.IdProduit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                @if (produit.EstSupprime)
+                                {
+                                    <form method="post" action="/Admin/Produits/Restore/@produit.IdProduit" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fas fa-undo"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" action="/Admin/Produits/Delete/@produit.IdProduit" style="display: inline;"
+                                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

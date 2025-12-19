@@ -1,0 +1,74 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ECommerceApp.Data;
+using ECommerceApp.ViewModels;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace ECommerceApp.Controllers
+{
+    public class HomeController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public HomeController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var model = new HomeViewModel
+            {
+                Categories = await _context.Categories
+                    .Where(c => c.IdCategorieParent == null)
+                    .Take(4)
+                    .ToListAsync(),
+
+                ProduitsMisEnAvant = await _context.Produits
+                    .Include(p => p.Images)
+                    .Include(p => p.Avis)
+                    .Where(p => p.EstMisEnAvant && !p.EstSupprime)
+                    .Take(8)
+                    .ToListAsync()
+            };
+
+            ViewBag.CartCount = await GetCartCount();
+
+            return View(model);
+        }
+
+        private async Task<int> GetCartCount()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                var userId = GetUserId();
+                if (userId > 0)
+                {
+                    var panier = await _context.Paniers
+                        .Include(p => p.Articles)
+                        .FirstOrDefaultAsync(p => p.IdUtilisateur == userId);
+
+                    return panier?.Articles.Sum(a => a.Quantite) ?? 0;
+                }
+            }
+            return 0;
+        }
+
+        public async Task<IActionResult> Contact()
+        {
+            ViewBag.CartCount = await GetCartCount();
+            return View();
+        }
+
+        private int GetUserId()
+        {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (userIdClaim != null)
+            {
+                return int.Parse(userIdClaim.Value);
+            }
+            return 0;
+        }
+    }
+}

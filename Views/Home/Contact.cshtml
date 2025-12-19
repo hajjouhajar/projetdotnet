@@ -1,0 +1,144 @@
+@{
+    ViewData["Title"] = "Contactez-nous";
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --accent-gold: #B8860B;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+            --warm-white: #FFF8E7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--warm-white);
+            color: var(--dark-brown);
+        }
+
+        .contact-header {
+            background: linear-gradient(135deg, var(--primary-amber) 0%, var(--secondary-green) 100%);
+            padding: 60px 0;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .contact-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .contact-info {
+            background: var(--light-cream);
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .contact-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-amber);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-gold);
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-amber);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="contact-header">
+        <div class="container">
+            <h1 class="text-center mb-3"><i class="fas fa-envelope"></i> Contactez-nous</h1>
+            <p class="text-center">Nous sommes là pour vous aider</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="contact-card">
+                    <h3 class="mb-4">Envoyez-nous un message</h3>
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Nom complet</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Sujet</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Message</label>
+                            <textarea class="form-control" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-paper-plane"></i> Envoyer
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="contact-info">
+                    <div class="text-center mb-4">
+                        <div class="contact-icon mx-auto">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h5>Tétouan, Maroc</h5>
+                        <p class="text-muted">Notre adresse</p>
+                    </div>
+                    <div class="text-center mb-4">
+                        <div class="contact-icon mx-auto">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <h5>+212 600 000 000</h5>
+                        <p class="text-muted">Appelez-nous</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="contact-icon mx-auto">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h5>contact@natureboutique.ma</h5>
+                        <p class="text-muted">Écrivez-nous</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,362 @@
+﻿@model Panier
+@{
+    ViewData["Title"] = "Mon Panier";
+    decimal sousTotal = 0;
+    if (Model.Articles != null)
+    {
+        foreach (var article in Model.Articles)
+        {
+            var prixProduit = article.Variante.Produit.PrixBase + article.Variante.AjustementPrix;
+            sousTotal += prixProduit * article.Quantite;
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --accent-gold: #B8860B;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+            --warm-white: #FFF8E7;
+        }
+
+        body {
+            background-color: var(--light-cream);
+            color: var(--dark-brown);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .panier-container {
+            padding: 60px 0;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-brown);
+            margin-bottom: 40px;
+        }
+
+        .cart-item {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+            .cart-item:hover {
+                box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            }
+
+        .item-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .item-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-brown);
+            margin-bottom: 10px;
+        }
+
+        .item-variant {
+            color: var(--secondary-green);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        .item-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-amber);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            background-color: var(--secondary-green);
+            color: white;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .quantity-btn:hover {
+                background-color: var(--primary-amber);
+                transform: scale(1.1);
+            }
+
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            border: 2px solid var(--light-cream);
+            border-radius: 8px;
+            padding: 8px;
+            font-weight: 600;
+        }
+
+        .btn-remove {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+            .btn-remove:hover {
+                background-color: #c82333;
+                transform: scale(1.05);
+            }
+
+        .cart-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-brown);
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--primary-amber);
+            padding-bottom: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+            .summary-row.total {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--primary-amber);
+                border-top: 2px solid var(--light-cream);
+                padding-top: 15px;
+                margin-top: 20px;
+            }
+
+        .btn-checkout {
+            width: 100%;
+            background-color: var(--accent-gold);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+            .btn-checkout:hover {
+                background-color: var(--primary-amber);
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            }
+
+        .empty-cart {
+            text-align: center;
+            padding: 100px 0;
+        }
+
+            .empty-cart i {
+                font-size: 5rem;
+                color: var(--secondary-green);
+                margin-bottom: 30px;
+            }
+
+            .empty-cart h3 {
+                color: var(--dark-brown);
+                margin-bottom: 20px;
+            }
+
+        .btn-continue {
+            background-color: var(--secondary-green);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+            .btn-continue:hover {
+                background-color: var(--primary-amber);
+                color: white;
+                transform: translateY(-2px);
+            }
+    </style>
+</head>
+<body>
+    <div class="panier-container">
+        <div class="container">
+            <h1 class="page-title"><i class="fas fa-shopping-cart"></i> Mon Panier</h1>
+
+            @if (Model.Articles == null || !Model.Articles.Any())
+            {
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-basket"></i>
+                    <h3>Votre panier est vide</h3>
+                    <p class="text-muted mb-4">Découvrez nos produits et ajoutez-les à votre panier</p>
+                    <a href="/Produits" class="btn-continue">
+                        <i class="fas fa-arrow-left"></i> Continuer mes achats
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    <div class="col-lg-8">
+                        @foreach (var article in Model.Articles)
+                        {
+                            var prixProduit = article.Variante.Produit.PrixBase + article.Variante.AjustementPrix;
+                            var imageProduit = article.Variante.Produit.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg";
+
+                            <div class="cart-item">
+                                <div class="row align-items-center">
+                                    <div class="col-md-2">
+                                        <img src="@imageProduit" alt="@article.Variante.Produit.Nom" class="item-image">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h5 class="item-title">@article.Variante.Produit.Nom</h5>
+                                        <div class="item-variant">
+                                            @if (!string.IsNullOrEmpty(article.Variante.Couleur))
+                                            {
+                                                <span><i class="fas fa-circle"></i> Couleur: @article.Variante.Couleur</span>
+                                            }
+                                            @if (!string.IsNullOrEmpty(article.Variante.Taille))
+                                            {
+                                                <span class="ms-3"><i class="fas fa-ruler"></i> Taille: @article.Variante.Taille</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="item-price">@prixProduit.ToString("N2") DH</div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <form method="post" asp-action="UpdateQuantity">
+                                            <input type="hidden" name="articleId" value="@article.IdArticlePanier" />
+                                            <div class="quantity-control">
+                                                <button type="button" class="quantity-btn" onclick="decreaseQuantity(@article.IdArticlePanier)">-</button>
+                                                <input type="number" name="quantite" id="qty-@article.IdArticlePanier" value="@article.Quantite" min="1" class="quantity-input" readonly>
+                                                <button type="button" class="quantity-btn" onclick="increaseQuantity(@article.IdArticlePanier)">+</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="col-md-2 text-end">
+                                        <form method="post" asp-action="Remove" style="display: inline;">
+                                            <input type="hidden" name="articleId" value="@article.IdArticlePanier" />
+                                            <button type="submit" class="btn-remove" onclick="return confirm('Êtes-vous sûr de vouloir retirer cet article?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="text-start mt-3">
+                            <a href="/Produits" class="btn-continue">
+                                <i class="fas fa-arrow-left"></i> Continuer mes achats
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="cart-summary">
+                            <h3 class="summary-title">Résumé</h3>
+
+                            <div class="summary-row">
+                                <span>Sous-total:</span>
+                                <span class="fw-bold">@sousTotal.ToString("N2") DH</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Livraison:</span>
+                                <span class="text-muted">Calculée à l'étape suivante</span>
+                            </div>
+
+                            <div class="summary-row total">
+                                <span>Total:</span>
+                                <span>@sousTotal.ToString("N2") DH</span>
+                            </div>
+
+                            <a href="/Commandes/Checkout" class="btn btn-checkout">
+                                <i class="fas fa-lock"></i> Passer la commande
+                            </a>
+
+                            <div class="text-center mt-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-shield-alt"></i> Paiement 100% sécurisé
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script>
+        function decreaseQuantity(articleId) {
+            const input = document.getElementById('qty-' + articleId);
+            if (parseInt(input.value) > 1) {
+                input.value = parseInt(input.value) - 1;
+                updateQuantity(articleId, input.value);
+            }
+        }
+
+        function increaseQuantity(articleId) {
+            const input = document.getElementById('qty-' + articleId);
+            input.value = parseInt(input.value) + 1;
+            updateQuantity(articleId, input.value);
+        }
+
+        function updateQuantity(articleId, quantity) {
+            fetch('/Panier/UpdateQuantity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `articleId=${articleId}&quantite=${quantity}`
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+﻿@model Produit
+@{
+    ViewData["Title"] = Model.Nom;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --accent-gold: #B8860B;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+            --warm-white: #FFF8E7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--warm-white);
+            color: var(--dark-brown);
+        }
+
+        .product-detail {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-top: 40px;
+        }
+
+        .product-image-main {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .product-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-brown);
+            margin-bottom: 20px;
+        }
+
+        .product-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-amber);
+            margin-bottom: 30px;
+        }
+
+        .product-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--dark-brown);
+            margin-bottom: 30px;
+        }
+
+        .btn-add-cart {
+            background-color: var(--secondary-green);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-add-cart:hover {
+            background-color: var(--primary-amber);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .product-info {
+            margin-top: 30px;
+        }
+
+        .info-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-cream);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--secondary-green);
+        }
+
+        .reviews-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid var(--light-cream);
+        }
+
+        .review-item {
+            background: var(--light-cream);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .similar-products {
+            margin-top: 50px;
+        }
+
+        .similar-product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .similar-product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="product-detail">
+            <div class="row">
+                <div class="col-md-6">
+                    <img src="@(Model.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg")"
+                         alt="@Model.Nom" class="product-image-main">
+                </div>
+                <div class="col-md-6">
+                    <h1 class="product-title">@Model.Nom</h1>
+                    <div class="product-price">@Model.PrixBase.ToString("N2") DH</div>
+                    
+                    <div class="product-description">
+                        @Html.Raw(Model.Description.Replace("\n", "<br>"))
+                    </div>
+
+                    <div class="product-info">
+                        <div class="info-item">
+                            <span class="info-label"><i class="fas fa-tag"></i> Catégorie:</span>
+                            @Model.Categorie.Nom
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.Marque))
+                        {
+                            <div class="info-item">
+                                <span class="info-label"><i class="fas fa-certificate"></i> Marque:</span>
+                                @Model.Marque
+                            </div>
+                        }
+                        <div class="info-item">
+                            <span class="info-label"><i class="fas fa-star"></i> Note moyenne:</span>
+                            @if (Model.Avis.Any())
+                            {
+                                @Model.Avis.Average(a => a.Note).ToString("F1")
+                                <span class="text-muted">(@Model.Avis.Count avis)</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Aucun avis</span>
+                            }
+                        </div>
+                    </div>
+
+                    <button class="btn-add-cart" onclick="addToCart(@Model.IdProduit)">
+                        <i class="fas fa-cart-plus"></i> Ajouter au panier
+                    </button>
+                </div>
+            </div>
+
+            @if (Model.Avis.Any())
+            {
+                <div class="reviews-section">
+                    <h3><i class="fas fa-comments"></i> Avis clients</h3>
+                    @foreach (var avis in Model.Avis.OrderByDescending(a => a.DateCreation))
+                    {
+                        <div class="review-item">
+                            <div class="d-flex justify-content-between mb-2">
+                                <strong>@avis.Utilisateur.Prenom @avis.Utilisateur.Nom</strong>
+                                <div>
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <i class="fas fa-star @(i < avis.Note ? "text-warning" : "text-muted")"></i>
+                                    }
+                                </div>
+                            </div>
+                            <p class="mb-0">@avis.Commentaire</p>
+                            <small class="text-muted">@avis.DateCreation.ToString("dd/MM/yyyy")</small>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (ViewBag.ProduitsSimilaires != null && ((List<Produit>)ViewBag.ProduitsSimilaires).Any())
+        {
+            <div class="similar-products">
+                <h3 class="mb-4"><i class="fas fa-th"></i> Produits similaires</h3>
+                <div class="row">
+                    @foreach (var produit in (List<Produit>)ViewBag.ProduitsSimilaires)
+                    {
+                        <div class="col-md-3">
+                            <div class="similar-product-card">
+                                <a href="/Produits/Details/@produit.IdProduit">
+                                    <img src="@(produit.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg")"
+                                         alt="@produit.Nom" style="width: 100%; height: 200px; object-fit: cover;">
+                                </a>
+                                <div style="padding: 15px;">
+                                    <h5><a href="/Produits/Details/@produit.IdProduit" style="color: inherit; text-decoration: none;">@produit.Nom</a></h5>
+                                    <div class="text-primary" style="font-weight: 700; font-size: 1.2rem;">@produit.PrixBase.ToString("N2") DH</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addToCart(productId) {
+            if (!@(User.Identity.IsAuthenticated ? "true" : "false")) {
+                if (confirm('Vous devez être connecté pour ajouter un produit au panier. Voulez-vous vous connecter?')) {
+                    window.location.href = '/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                }
+                return;
+            }
+            
+            fetch(`/Panier/Add?productId=${productId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Produit ajouté au panier!');
+                    location.reload();
+                } else {
+                    alert(data.message || 'Erreur lors de l\'ajout au panier');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Erreur lors de l\'ajout au panier');
+            });
+        }
+    </script>
+</body>
+</html>

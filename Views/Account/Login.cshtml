@@ -1,0 +1,283 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --accent-gold: #B8860B;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+            --warm-white: #FFF8E7;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-amber) 0%, var(--secondary-green) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+        }
+
+        .login-left {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(212, 166, 80, 0.9), rgba(139, 155, 110, 0.9)), url('/images/hero-oils.jpg');
+            background-size: cover;
+            background-position: center;
+            padding: 60px 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+            .login-left h1 {
+                font-size: 2.5rem;
+                font-weight: 700;
+                margin-bottom: 20px;
+            }
+
+            .login-left p {
+                font-size: 1.1rem;
+                line-height: 1.6;
+            }
+
+        .login-right {
+            flex: 1;
+            padding: 60px 40px;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-brown);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-brown);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border: 2px solid var(--light-cream);
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+            .form-control:focus {
+                border-color: var(--primary-amber);
+                box-shadow: 0 0 10px rgba(212, 166, 80, 0.2);
+            }
+
+        .input-group-text {
+            background-color: var(--light-cream);
+            border: 2px solid var(--light-cream);
+            border-right: none;
+            color: var(--secondary-green);
+        }
+
+        .input-group .form-control {
+            border-left: none;
+        }
+
+        .btn-login {
+            width: 100%;
+            background-color: var(--accent-gold);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+            .btn-login:hover {
+                background-color: var(--primary-amber);
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            }
+
+        .divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+        }
+
+            .divider::before {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 0;
+                right: 0;
+                height: 1px;
+                background-color: var(--light-cream);
+            }
+
+            .divider span {
+                background: white;
+                padding: 0 15px;
+                position: relative;
+                color: var(--secondary-green);
+            }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--dark-brown);
+        }
+
+            .register-link a {
+                color: var(--primary-amber);
+                font-weight: 600;
+                text-decoration: none;
+            }
+
+                .register-link a:hover {
+                    color: var(--accent-gold);
+                }
+
+        .back-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .back-home:hover {
+                color: var(--light-cream);
+            }
+
+        .alert {
+            border-radius: 10px;
+            padding: 12px 15px;
+        }
+
+        @@media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .login-left {
+                padding: 40px 30px;
+            }
+
+            .login-right {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+
+    <div class="login-container">
+        <div class="login-left">
+            <h1><i class="fas fa-leaf"></i> NatureBoutique</h1>
+            <p>Découvrez notre sélection exclusive de produits naturels et bio. Une expérience d'achat unique pour votre bien-être.</p>
+            <div class="mt-4">
+                <i class="fas fa-check-circle me-2"></i> Produits 100% naturels<br>
+                <i class="fas fa-check-circle me-2 mt-2"></i> Livraison rapide et sécurisée<br>
+                <i class="fas fa-check-circle me-2 mt-2"></i> Service client 7j/7
+            </div>
+        </div>
+
+        <div class="login-right">
+            <h2 class="form-title">Connexion</h2>
+
+            @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i> @ViewBag.ErrorMessage
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">
+                        <i class="fas fa-envelope"></i> Adresse Email
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-at"></i></span>
+                        <input asp-for="Email" class="form-control" placeholder="exemple@email.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MotDePasse" class="form-label">
+                        <i class="fas fa-lock"></i> Mot de Passe
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-key"></i></span>
+                        <input asp-for="MotDePasse" type="password" class="form-control" placeholder="••••••••" />
+                    </div>
+                    <span asp-validation-for="MotDePasse" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe">
+                            Se souvenir de moi
+                        </label>
+                    </div>
+                    <a href="/Account/ForgotPassword" style="color: var(--primary-amber); text-decoration: none;">
+                        Mot de passe oublié?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i> Se Connecter
+                </button>
+            </form>
+
+            <div class="divider">
+                <span>OU</span>
+            </div>
+
+            <div class="register-link">
+                Vous n'avez pas de compte?
+                <a href="/Account/Register">Créer un compte</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

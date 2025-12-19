@@ -1,0 +1,112 @@
+@model List<Categorie>
+@{
+    ViewData["Title"] = "Nos Catégories";
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --accent-gold: #B8860B;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+            --warm-white: #FFF8E7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--warm-white);
+            color: var(--dark-brown);
+        }
+
+        .categories-header {
+            background: linear-gradient(135deg, var(--primary-amber) 0%, var(--secondary-green) 100%);
+            padding: 60px 0;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 30px;
+            height: 100%;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .category-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .category-content {
+            padding: 25px;
+            text-align: center;
+        }
+
+        .category-content h3 {
+            color: var(--dark-brown);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .category-content p {
+            color: var(--secondary-green);
+            font-size: 1rem;
+        }
+
+        .product-count {
+            color: var(--primary-amber);
+            font-weight: 600;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="categories-header">
+        <div class="container">
+            <h1 class="text-center mb-3"><i class="fas fa-tags"></i> Nos Catégories</h1>
+            <p class="text-center">Découvrez notre sélection de produits par catégorie</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            @foreach (var categorie in Model)
+            {
+                <div class="col-md-4 col-sm-6">
+                    <div class="category-card" onclick="window.location.href='/Produits/Categorie/@categorie.IdCategorie'">
+                        <img src="@(categorie.UrlImage ?? "/images/default-category.jpg")" alt="@categorie.Nom" class="category-image">
+                        <div class="category-content">
+                            <h3>@categorie.Nom</h3>
+                            <p>@categorie.Description</p>
+                            <div class="product-count">
+                                <i class="fas fa-box"></i> @categorie.Produits.Count produit(s)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</body>
+</html>
+
