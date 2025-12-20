@@ -1,6 +1,7 @@
 ﻿@model HomeViewModel
 @{
     ViewData["Title"] = "Accueil - Boutique Naturelle";
+    Layout = null; /* On force l'absence de layout pour éviter les conflits */
 }
 
 <!DOCTYPE html>
@@ -33,7 +34,7 @@
             color: var(--dark-brown);
         }
 
-        /* Hero Section avec image transparente */
+        /* Hero Section */
         .hero-section {
             position: relative;
             height: 600px;
@@ -47,7 +48,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-image: url('/images/hero-oils.jpg'); /* L'image fournie */
+            background-image: url('/images/hero-oils.jpg');
             background-size: cover;
             background-position: center;
             opacity: 0.3;
@@ -66,20 +67,20 @@
             padding: 20px;
         }
 
-        .hero-content h1 {
-            font-size: 3.5rem;
-            font-weight: 700;
-            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
-            margin-bottom: 20px;
-            animation: fadeInUp 1s ease-out;
-        }
+            .hero-content h1 {
+                font-size: 3.5rem;
+                font-weight: 700;
+                text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+                margin-bottom: 20px;
+                animation: fadeInUp 1s ease-out;
+            }
 
-        .hero-content p {
-            font-size: 1.5rem;
-            margin-bottom: 30px;
-            text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
-            animation: fadeInUp 1.2s ease-out;
-        }
+            .hero-content p {
+                font-size: 1.5rem;
+                margin-bottom: 30px;
+                text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+                animation: fadeInUp 1.2s ease-out;
+            }
 
         .btn-hero {
             background-color: var(--accent-gold);
@@ -95,19 +96,20 @@
             display: inline-block;
         }
 
-        .btn-hero:hover {
-            background-color: white;
-            color: var(--accent-gold);
-            border-color: var(--accent-gold);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-        }
+            .btn-hero:hover {
+                background-color: white;
+                color: var(--accent-gold);
+                border-color: var(--accent-gold);
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            }
 
         @@keyframes fadeInUp {
             from {
                 opacity: 0;
                 transform: translateY(30px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -134,9 +136,9 @@
             transition: color 0.3s;
         }
 
-        .nav-link:hover {
-            color: var(--primary-amber) !important;
-        }
+            .nav-link:hover {
+                color: var(--primary-amber) !important;
+            }
 
         .search-bar {
             width: 400px;
@@ -145,21 +147,11 @@
             padding: 8px 20px;
         }
 
-        .search-bar:focus {
-            border-color: var(--primary-amber);
-            outline: none;
-            box-shadow: 0 0 10px rgba(212, 166, 80, 0.2);
-        }
-
         .cart-icon {
             position: relative;
             color: var(--primary-amber);
             font-size: 1.5rem;
             transition: transform 0.3s;
-        }
-
-        .cart-icon:hover {
-            transform: scale(1.1);
         }
 
         .cart-badge {
@@ -181,27 +173,16 @@
         }
 
         @@keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
         }
 
-        .dropdown-menu {
-            border-radius: 10px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
-            border: none;
-            margin-top: 10px;
-        }
-
-        .dropdown-item {
-            transition: all 0.3s;
-        }
-
-        .dropdown-item:hover {
-            background-color: var(--light-cream);
-            transform: translateX(5px);
-        }
-
-        /* Section Catégories */
+        /* Categories & Products */
         .categories-section {
             padding: 80px 0;
             background-color: var(--light-cream);
@@ -216,16 +197,6 @@
             position: relative;
         }
 
-        .section-title::after {
-            content: '';
-            display: block;
-            width: 100px;
-            height: 4px;
-            background-color: var(--primary-amber);
-            margin: 20px auto;
-            border-radius: 2px;
-        }
-
         .category-card {
             background: white;
             border-radius: 20px;
@@ -234,11 +205,6 @@
             transition: all 0.3s ease;
             cursor: pointer;
             margin-bottom: 30px;
-        }
-
-        .category-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
         }
 
         .category-image {
@@ -252,19 +218,6 @@
             text-align: center;
         }
 
-        .category-content h3 {
-            color: var(--dark-brown);
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .category-content p {
-            color: var(--secondary-green);
-            font-size: 1rem;
-        }
-
-        /* Section Produits Mis en Avant */
         .featured-products {
             padding: 80px 0;
             background-color: var(--warm-white);
@@ -278,11 +231,6 @@
             transition: all 0.3s ease;
             margin-bottom: 30px;
             position: relative;
-        }
-
-        .product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
         }
 
         .product-badge {
@@ -323,11 +271,6 @@
             margin-bottom: 15px;
         }
 
-        .product-rating {
-            color: var(--accent-gold);
-            margin-bottom: 15px;
-        }
-
         .btn-add-cart {
             width: 100%;
             background-color: var(--secondary-green);
@@ -339,10 +282,10 @@
             transition: all 0.3s;
         }
 
-        .btn-add-cart:hover {
-            background-color: var(--primary-amber);
-            transform: scale(1.02);
-        }
+            .btn-add-cart:hover {
+                background-color: var(--primary-amber);
+                transform: scale(1.02);
+            }
 
         /* Footer */
         .footer {
@@ -351,47 +294,127 @@
             padding: 50px 0 20px;
         }
 
-        .footer h5 {
-            color: var(--primary-amber);
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
+            .footer h5 {
+                color: var(--primary-amber);
+                margin-bottom: 20px;
+                font-weight: 600;
+            }
 
-        .footer a {
-            color: white;
-            text-decoration: none;
-            display: block;
-            margin-bottom: 10px;
-            transition: color 0.3s;
-        }
-
-        .footer a:hover {
-            color: var(--primary-amber);
-        }
+            .footer a, .social-icons a {
+                color: white;
+                text-decoration: none;
+                transition: color 0.3s;
+                margin-bottom: 10px;
+                display: block;
+            }
 
         .social-icons a {
-            color: white;
-            font-size: 1.5rem;
+            display: inline-block;
             margin-right: 15px;
-            transition: color 0.3s;
+            font-size: 1.5rem;
         }
 
-        .social-icons a:hover {
-            color: var(--primary-amber);
-        }
+            .footer a:hover, .social-icons a:hover {
+                color: var(--primary-amber);
+            }
 
-        /* Responsive */
         @@media (max-width: 768px) {
             .hero-content h1 {
                 font-size: 2rem;
             }
-            .hero-content p {
-                font-size: 1.1rem;
-            }
+
             .search-bar {
                 width: 100%;
                 margin: 10px 0;
             }
+        }
+
+        /* --- STYLE DU CHATBOT --- */
+        #chatbot-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #D4A650;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            z-index: 9999;
+            transition: transform 0.3s;
+        }
+
+            #chatbot-btn:hover {
+                transform: scale(1.1);
+            }
+
+        #chat-window {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 320px;
+            height: 400px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 9999;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .chat-header {
+            background: #D4A650;
+            color: white;
+            padding: 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #FFF8E7;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chat-footer {
+            padding: 10px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 5px;
+            background: white;
+        }
+
+        .msg {
+            padding: 8px 12px;
+            border-radius: 15px;
+            max-width: 80%;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .msg-bot {
+            background: white;
+            border: 1px solid #ddd;
+            color: #5C4A33;
+            align-self: flex-start;
+        }
+
+        .msg-user {
+            background: #D4A650;
+            color: white;
+            align-self: flex-end;
         }
     </style>
 </head>
@@ -410,34 +433,26 @@
                     <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
                     <li class="nav-item"><a class="nav-link" href="/Produits">Produits</a></li>
                     <li class="nav-item"><a class="nav-link" href="/Categories">Catégories</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/Contact">Contact</a></li>
                 </ul>
                 <form class="d-flex" action="/Produits/Search" method="get">
-                    <input class="form-control search-bar" type="search" name="q" placeholder="Rechercher un produit..." aria-label="Search">
+                    <input class="form-control search-bar" type="search" name="q" placeholder="Rechercher..." aria-label="Search">
                 </form>
                 <div class="ms-3 d-flex align-items-center gap-3">
                     @if (User.Identity.IsAuthenticated)
                     {
                         <div class="dropdown">
-                            <a class="nav-link dropdown-toggle d-inline-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-user-circle me-2"></i> @User.Identity.Name
-                            </a>
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="fas fa-user-circle me-2"></i> @User.Identity.Name</a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="/Account/Profile"><i class="fas fa-user me-2"></i> Mon Profil</a></li>
-                                <li><a class="dropdown-item" href="/Panier"><i class="fas fa-shopping-cart me-2"></i> Mon Panier</a></li>
-                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/Account/Profile">Profil</a></li>
                                 <li>
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline w-100">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="dropdown-item text-danger w-100 text-start border-0 bg-transparent">
-                                            <i class="fas fa-sign-out-alt me-2"></i> Déconnexion
-                                        </button>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item text-danger">Déconnexion</button>
                                     </form>
                                 </li>
                             </ul>
                         </div>
-                        <a href="/Panier" class="cart-icon position-relative text-decoration-none">
-                            <i class="fas fa-shopping-cart" style="font-size: 1.5rem; color: var(--primary-amber);"></i>
+                        <a href="/Panier" class="cart-icon position-relative">
+                            <i class="fas fa-shopping-cart"></i>
                             @if (ViewBag.CartCount > 0)
                             {
                                 <span class="cart-badge">@ViewBag.CartCount</span>
@@ -446,12 +461,8 @@
                     }
                     else
                     {
-                        <a href="/Account/Login" class="btn btn-outline-primary">
-                            <i class="fas fa-sign-in-alt me-2"></i> Connexion
-                        </a>
-                        <a href="/Account/Register" class="btn btn-primary">
-                            <i class="fas fa-user-plus me-2"></i> Inscription
-                        </a>
+                        <a href="/Account/Login" class="btn btn-outline-primary">Connexion</a>
+                        <a href="/Account/Register" class="btn btn-primary">Inscription</a>
                     }
                 </div>
             </div>
@@ -482,7 +493,6 @@
                             <img src="@(categorie.UrlImage ?? "/images/default-category.jpg")" alt="@categorie.Nom" class="category-image">
                             <div class="category-content">
                                 <h3>@categorie.Nom</h3>
-                                <p>@categorie.Description</p>
                             </div>
                         </div>
                     </div>
@@ -491,7 +501,7 @@
         </div>
     </section>
 
-    <!-- Section Produits Mis en Avant -->
+    <!-- Section Produits -->
     <section class="featured-products">
         <div class="container">
             <h2 class="section-title">Produits Populaires</h2>
@@ -502,24 +512,11 @@
                         <div class="product-card">
                             <span class="product-badge">Populaire</span>
                             <a href="/Produits/Details/@produit.IdProduit">
-                                <img src="@(produit.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg")"
-                                     alt="@produit.Nom" class="product-image">
+                                <img src="@(produit.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg")" alt="@produit.Nom" class="product-image">
                             </a>
                             <div class="product-content">
                                 <h4 class="product-title">@produit.Nom</h4>
-                                <div class="product-rating">
-                                    @for (int i = 0; i < 5; i++)
-                                    {
-                                        <i class="fas fa-star"></i>
-                                    }
-                                    <span class="text-muted ms-2">(@produit.Avis.Count avis)</span>
-                                </div>
-                                <div class="product-price">
-                                    <span style="font-size: 1.8rem; font-weight: 700; color: var(--primary-amber);">
-                                        @produit.PrixBase.ToString("N2")
-                                    </span>
-                                    <span style="font-size: 1rem; color: var(--secondary-green); margin-left: 5px;">DH</span>
-                                </div>
+                                <div class="product-price">@produit.PrixBase.ToString("N2") DH</div>
                                 <button class="btn-add-cart" onclick="addToCart(@produit.IdProduit)">
                                     <i class="fas fa-cart-plus"></i> Ajouter au panier
                                 </button>
@@ -533,72 +530,86 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4">
-                    <h5><i class="fas fa-leaf"></i> NatureBoutique</h5>
-                    <p>Votre boutique de produits naturels et bio de qualité. Nous sélectionnons les meilleurs produits pour votre bien-être.</p>
-                    <div class="social-icons">
-                        <a href="#"><i class="fab fa-facebook"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <h5>Liens Rapides</h5>
-                    <a href="/About">À propos</a>
-                    <a href="/Produits">Nos produits</a>
-                    <a href="/Contact">Contact</a>
-                    <a href="/CGV">Conditions générales</a>
-                </div>
-                <div class="col-md-4">
-                    <h5>Contact</h5>
-                    <p><i class="fas fa-map-marker-alt"></i> Tétouan, Maroc</p>
-                    <p><i class="fas fa-phone"></i> +212 600 000 000</p>
-                    <p><i class="fas fa-envelope"></i> contact@natureboutique.ma</p>
-                </div>
-            </div>
-            <hr style="border-color: rgba(255,255,255,0.2); margin: 30px 0;">
-            <div class="text-center">
-                <p>&copy; 2025 NatureBoutique. Tous droits réservés.</p>
-            </div>
+        <div class="container text-center">
+            <p>&copy; 2025 NatureBoutique. Tous droits réservés.</p>
         </div>
     </footer>
 
+    <!-- Scripts et Chatbot -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script Panier -->
     <script>
         function addToCart(productId) {
             if (!@(User.Identity.IsAuthenticated ? "true" : "false")) {
                 window.location.href = '/Account/Login';
                 return;
             }
-            
             fetch(`/Panier/Add?productId=${productId}`, {
                 method: 'POST',
-                headers: {
-                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '',
-                    'Content-Type': 'application/json',
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // Mettre à jour le badge du panier
-                    const cartBadge = document.querySelector('.cart-badge');
-                    if (cartBadge) {
-                        const currentCount = parseInt(cartBadge.textContent) || 0;
-                        cartBadge.textContent = currentCount + 1;
-                    }
-                    alert('Produit ajouté au panier!');
-                } else {
-                    alert(data.message || 'Erreur lors de l\'ajout au panier');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Erreur lors de l\'ajout au panier');
+                headers: { 'Content-Type': 'application/json' }
+            }).then(r => r.json()).then(d => {
+                if(d.success) alert('Ajouté au panier !'); else alert('Erreur');
             });
         }
+    </script>
+
+    <!-- HTML CHATBOT -->
+    <button id="chatbot-btn" onclick="toggleChat()">🤖</button>
+
+    <div id="chat-window">
+        <div class="chat-header">
+            Assistant NatureBoutique
+            <span onclick="toggleChat()" style="cursor: pointer; font-size: 20px;">&times;</span>
+        </div>
+        <div id="chat-messages" class="chat-body">
+            <div class="msg msg-bot">Bonjour ! Je suis votre assistant. Une question sur nos produits bio ?</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="user-input" placeholder="Votre question..." style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 20px; outline: none;">
+            <button onclick="sendMessage()" style="background: #D4A650; color: white; border: none; padding: 8px 12px; border-radius: 20px; cursor: pointer;">➤</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT CHATBOT -->
+    <script>
+        function toggleChat() {
+            var chat = document.getElementById("chat-window");
+            chat.style.display = (chat.style.display === "none" || chat.style.display === "") ? "flex" : "none";
+        }
+
+        async function sendMessage() {
+            var input = document.getElementById("user-input");
+            var message = input.value;
+            if (!message.trim()) return;
+
+            var chatMessages = document.getElementById("chat-messages");
+            chatMessages.innerHTML += `<div class="msg msg-user">${message}</div>`;
+            input.value = "";
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            var loadingId = "load-" + Date.now();
+            chatMessages.innerHTML += `<div id="${loadingId}" class="msg msg-bot">...</div>`;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const response = await fetch('/ChatBot/Ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+                document.getElementById(loadingId).remove();
+                chatMessages.innerHTML += `<div class="msg msg-bot">${data.reply}</div>`;
+            } catch (error) {
+                document.getElementById(loadingId).innerText = "Erreur.";
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        document.getElementById("user-input").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMessage();
+        });
     </script>
 </body>
 </html>
