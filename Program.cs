@@ -56,23 +56,21 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
 
 // ⚠️ ORDRE CRITIQUE
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.UseSession();
 
 // ===============================
 // ROUTES
 // ===============================
 
-// Route Admin
+// ✅ ROUTE ADMIN CORRIGÉE - Supporte maintenant [Area("Admin")]
 app.MapControllerRoute(
     name: "admin",
-    pattern: "Admin/{controller=Dashbord}/{action=Index}/{id?}"
+    pattern: "{area:exists}/{controller=Dashbord}/{action=Index}/{id?}"
 );
 
 // Route par défaut

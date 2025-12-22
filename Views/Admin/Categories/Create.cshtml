@@ -1,0 +1,96 @@
+@model Categorie
+@{
+    ViewData["Title"] = "Créer une Catégorie";
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+        }
+
+        body {
+            background-color: var(--light-cream);
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 50px auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="content-card">
+            <h2 class="mb-4"><i class="fas fa-plus-circle"></i> Créer une Nouvelle Catégorie</h2>
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Nom" class="form-label">Nom de la catégorie *</label>
+                    <input asp-for="Nom" class="form-control" placeholder="Ex: Électronique, Vêtements..." required />
+                    <span asp-validation-for="Nom" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Description de la catégorie..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="UrlImage" class="form-label">URL de l'image</label>
+                    <input asp-for="UrlImage" class="form-control" placeholder="https://example.com/image.jpg" />
+                    <span asp-validation-for="UrlImage" class="text-danger"></span>
+                    <small class="form-text text-muted">Laisser vide pour utiliser l'image par défaut</small>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="IdCategorieParent" class="form-label">Catégorie parente (optionnel)</label>
+                    <select asp-for="IdCategorieParent" class="form-select">
+                        <option value="">Catégorie principale (pas de parent)</option>
+                        @foreach (var cat in ViewBag.CategoriesParent as List<Categorie>)
+                        {
+                            <option value="@cat.IdCategorie">@cat.Nom</option>
+                        }
+                    </select>
+                    <small class="form-text text-muted">Sélectionner une catégorie parent pour créer une sous-catégorie</small>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Les champs marqués d'un * sont obligatoires
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="/Admin/Categories" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Créer la catégorie
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 
 namespace ECommerceApp.Controllers.Admin
 {
+    [Area("Admin")] // ✅ OBLIGATOIRE pour le routing
     [Authorize(Roles = "Admin")]
-    [Route("Admin/Dashboard")]
     public class DashbordController : Controller
     {
         private readonly ApplicationDbContext _context;

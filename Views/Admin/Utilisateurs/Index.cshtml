@@ -1,0 +1,240 @@
+@model List<Utilisateur>
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+        }
+
+        body {
+            background-color: var(--light-cream);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .search-section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+
+        .table-custom {
+            width: 100%;
+        }
+
+        .table-custom th {
+            background-color: var(--light-cream);
+            color: var(--dark-brown);
+            font-weight: 600;
+            padding: 15px;
+        }
+
+        .table-custom td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        .badge-admin {
+            background-color: var(--dark-brown);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+        }
+
+        .badge-client {
+            background-color: var(--secondary-green);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+        }
+
+        .status-actif {
+            color: #28a745;
+        }
+
+        .status-inactif {
+            color: #dc3545;
+        }
+
+        .btn-filter {
+            margin: 5px;
+            border-radius: 20px;
+            padding: 8px 16px;
+            border: 2px solid var(--primary-amber);
+            background: white;
+            color: var(--dark-brown);
+            transition: all 0.3s;
+        }
+
+        .btn-filter:hover, .btn-filter.active {
+            background-color: var(--primary-amber);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="admin-header">
+            <h1><i class="fas fa-users"></i> Gestion des Utilisateurs</h1>
+            <p class="text-muted mb-0">@Model.Count utilisateurs au total</p>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="search-section">
+            <form method="get" action="/Admin/Utilisateurs/Rechercher" class="row g-3">
+                <div class="col-md-9">
+                    <input type="text" name="terme" class="form-control" placeholder="Rechercher par nom, prénom, email ou téléphone..." value="@ViewBag.TermeRecherche">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-3">
+                <strong>Filtrer par rôle:</strong>
+                <div class="d-flex flex-wrap">
+                    <a href="/Admin/Utilisateurs" class="btn btn-filter @(ViewBag.RoleFiltre == null ? "active" : "")">
+                        Tous
+                    </a>
+                    <a href="/Admin/Utilisateurs?role=Client" class="btn btn-filter @(ViewBag.RoleFiltre == "Client" ? "active" : "")">
+                        Clients
+                    </a>
+                    <a href="/Admin/Utilisateurs?role=Admin" class="btn btn-filter @(ViewBag.RoleFiltre == "Admin" ? "active" : "")">
+                        Administrateurs
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            @if (Model.Any())
+            {
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom complet</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Rôle</th>
+                            <th>Commandes</th>
+                            <th>Statut</th>
+                            <th>Inscription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td><strong>@user.IdUtilisateur</strong></td>
+                                <td>
+                                    <strong>@user.Prenom @user.Nom</strong>
+                                </td>
+                                <td>@user.Email</td>
+                                <td>@user.Telephone</td>
+                                <td>
+                                    @if (user.Role == "Admin")
+                                    {
+                                        <span class="badge-admin">
+                                            <i class="fas fa-shield-alt"></i> Admin
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-client">
+                                            <i class="fas fa-user"></i> Client
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@user.Commandes.Count</span>
+                                </td>
+                                <td>
+                                    @if (user.EstActif)
+                                    {
+                                        <i class="fas fa-check-circle status-actif"></i> Actif
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-times-circle status-inactif"></i> Inactif
+                                    }
+                                </td>
+                                <td>@user.DateCreation.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <a href="/Admin/Utilisateurs/Details/@user.IdUtilisateur" class="btn btn-sm btn-primary" title="Voir détails">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Aucun utilisateur trouvé.
+                </div>
+            }
+        </div>
+
+        <div class="mt-3">
+            <a href="/Admin/Dashboard" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour au tableau de bord
+            </a>
+            <a href="/Admin/Utilisateurs/Statistiques" class="btn btn-info ms-2">
+                <i class="fas fa-chart-bar"></i> Statistiques
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
