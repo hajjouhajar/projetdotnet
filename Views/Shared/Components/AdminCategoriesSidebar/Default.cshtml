@@ -1,0 +1,13 @@
+@model List<ECommerceApp.Models.Categorie>
+
+<div class="admin-categories-list mt-3">
+    <ul style="list-style:none;padding-left:0;margin-top:10px;">
+        @foreach(var c in Model.OrderBy(c => c.Nom).Where(c => c.IdCategorieParent == null))
+        {
+            <li style="padding:6px 20px;"><a href="/Admin/Categories" style="color:white;text-decoration:none;">@c.Nom</a></li>
+        }
+    </ul>
+    <div style="padding:10px 20px;">
+        <a href="/Admin/Categories/Create" class="btn btn-sm btn-light">Ajouter catégorie</a>
+    </div>
+</div></div>

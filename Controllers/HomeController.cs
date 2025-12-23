@@ -61,6 +61,13 @@ namespace ECommerceApp.Controllers
             return View();
         }
 
+        // Action used for fallback NotFound route
+        public IActionResult NotFound()
+        {
+            Response.StatusCode = 404;
+            return View("NotFound");
+        }
+
         private int GetUserId()
         {
             var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);

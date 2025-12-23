@@ -1,0 +1,70 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de Bord Administrateur";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid my-4">
+    <h2>?? Tableau de bord administrateur</h2>
+
+    <div class="row my-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5>?? Ventes totales</h5>
+                    <h3>@Model.TotalVentes.ToString("C")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5>?? Ventes du mois</h5>
+                    <h3>@Model.VentesMoisCourant.ToString("C")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5>?? Commandes en attente</h5>
+                    <h3>@Model.CommandesEnAttente</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5>?? Clients</h5>
+                    <h3>@Model.NombreClients</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <canvas id="ventesChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <canvas id="statutsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ventesData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.VentesParJour ?? new List<ECommerceApp.ViewModels.VenteParJourViewModel>()));
+        const statutsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatistiquesParStatut ?? new List<ECommerceApp.ViewModels.StatutCommandeViewModel>()));
+        // Add chart rendering here if needed
+    </script>
+}

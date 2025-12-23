@@ -24,6 +24,7 @@ namespace ECommerceApp.Controllers
         {
             var produits = await _context.Produits
                 .Include(p => p.Categorie)
+                .Include(p => p.Variantes) // include variants so stock can show
                 .ToListAsync();
 
             return View(produits);
@@ -60,6 +61,16 @@ namespace ECommerceApp.Controllers
             _context.Produits.Add(produit);
             await _context.SaveChangesAsync();
 
+            // create default variant with provided stock
+            var variante = new VarianteProduit
+            {
+                IdProduit = produit.IdProduit,
+                QuantiteStock = model.QuantiteStock,
+                CodeSKU = $"SKU-{produit.IdProduit}-1"
+            };
+            _context.VariantesProduit.Add(variante);
+            await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -67,7 +78,9 @@ namespace ECommerceApp.Controllers
         [HttpGet("Edit/{id}")]
         public async Task<IActionResult> Edit(int id)
         {
-            var produit = await _context.Produits.FindAsync(id);
+            var produit = await _context.Produits
+                .Include(p => p.Variantes)
+                .FirstOrDefaultAsync(p => p.IdProduit == id);
             if (produit == null) return NotFound();
 
             var model = new AdminProduitViewModel
@@ -76,7 +89,8 @@ namespace ECommerceApp.Controllers
                 Nom = produit.Nom,
                 Description = produit.Description,
                 PrixBase = produit.PrixBase,
-                IdCategorie = produit.IdCategorie
+                IdCategorie = produit.IdCategorie,
+                QuantiteStock = produit.Variantes.FirstOrDefault()?.QuantiteStock ?? 0
             };
 
             ViewBag.Categories = _context.Categories.ToList();
@@ -94,13 +108,32 @@ namespace ECommerceApp.Controllers
                 return View(model);
             }
 
-            var produit = await _context.Produits.FindAsync(id);
+            var produit = await _context.Produits
+                .Include(p => p.Variantes)
+                .FirstOrDefaultAsync(p => p.IdProduit == id);
             if (produit == null) return NotFound();
 
             produit.Nom = model.Nom;
             produit.Description = model.Description;
             produit.PrixBase = model.PrixBase;
             produit.IdCategorie = model.IdCategorie;
+
+            // update or create primary variant stock
+            var variante = produit.Variantes.FirstOrDefault();
+            if (variante == null)
+            {
+                variante = new VarianteProduit
+                {
+                    IdProduit = produit.IdProduit,
+                    QuantiteStock = model.QuantiteStock,
+                    CodeSKU = $"SKU-{produit.IdProduit}-1"
+                };
+                _context.VariantesProduit.Add(variante);
+            }
+            else
+            {
+                variante.QuantiteStock = model.QuantiteStock;
+            }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));

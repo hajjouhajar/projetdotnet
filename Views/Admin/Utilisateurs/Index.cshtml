@@ -1,0 +1,54 @@
+﻿@model List<ECommerceApp.Models.Utilisateur>
+@{
+    ViewData["Title"] = "Gestion des Clients";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Clients</h2>
+        <a href="/Admin/Utilisateurs/Create" class="btn btn-primary">Ajouter un client</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Actif</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.IdUtilisateur</td>
+                    <td>@u.Nom</td>
+                    <td>@u.Prenom</td>
+                    <td>@u.Email</td>
+                    <td>@u.Role</td>
+                    <td>@(u.EstActif ? "Oui" : "Non")</td>
+                    <td>
+                        <a href="/Admin/Utilisateurs/Details/@u.IdUtilisateur" class="btn btn-sm btn-info">Détails</a>
+                        <form method="post" action="/Admin/Utilisateurs/ChangerStatut/@u.IdUtilisateur" style="display:inline-block; margin-left:6px;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-warning">Activer/Désactiver</button>
+                        </form>
+                        <form method="post" action="/Admin/Utilisateurs/Delete/@u.IdUtilisateur" style="display:inline-block; margin-left:6px;" onsubmit="return confirm('Supprimer cet utilisateur ?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

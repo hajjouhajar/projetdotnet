@@ -1,0 +1,172 @@
+@model ECommerceApp.Models.Commande
+@{
+    ViewData["Title"] = $"Commande #{Model.IdCommande} - Détails";
+    var statuts = ViewBag.Statuts as List<string> ?? new List<string> { "EnAttente", "Validee", "EnPreparation", "Expediee", "Livree", "Annulee" };
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Détails de la commande <small class="text-muted">#@Model.IdCommande</small></h2>
+        <div>
+            <a asp-area="Admin" asp-controller="Commandes" asp-action="ImprimerBordereau" asp-route-id="@Model.IdCommande" class="btn btn-outline-primary me-2">Imprimer bordereau</a>
+            <a asp-controller="Checkout" asp-action="TelechargerFacture" asp-route-id="@Model.IdCommande" class="btn btn-outline-secondary">Télécharger facture</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Informations client</h5>
+                    <p><strong>@Model.Utilisateur.Prenom @Model.Utilisateur.Nom</strong></p>
+                    <p>@Model.Utilisateur.Email - @Model.Utilisateur.Telephone</p>
+
+                    <h5 class="card-title mt-4">Adresse de livraison</h5>
+                    <p>@Model.AdresseLivraisonSnapshot</p>
+                    <p><strong>Mode livraison:</strong> @Model.ModeLivraison?.Nom</p>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Lignes de commande</h5>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>SKU</th>
+                                <th>Qté</th>
+                                <th>PU</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ligne in Model.Lignes)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="@(ligne.Variante.Produit.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg")" alt="" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-right:12px;" />
+                                            <div>@ligne.Variante.Produit.Nom</div>
+                                        </div>
+                                    </td>
+                                    <td>@ligne.Variante.CodeSKU</td>
+                                    <td>@ligne.Quantite</td>
+                                    <td>@ligne.PrixUnitaire.ToString("N2") DH</td>
+                                    <td>@(ligne.PrixUnitaire * ligne.Quantite).ToString("N2") DH</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <div class="text-end mt-3">
+                        <p>Frais livraison: <strong>@Model.FraisLivraison.ToString("N2") DH</strong></p>
+                        <h4>Total: <strong>@Model.MontantTotal.ToString("N2") DH</strong></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Statut de la commande</h5>
+
+                    <form id="formChangerStatut" method="post" action="@Url.Action("ChangerStatut","Commandes", new { area = "Admin" })">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.IdCommande" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                        <div class="mb-3">
+                            <label for="nouveauStatut" class="form-label">Statut</label>
+                            <select class="form-select" id="nouveauStatut" name="nouveauStatut">
+                                @foreach (var s in statuts)
+                                {
+                                    var label = s switch
+                                    {
+                                        "EnAttente" => "En attente",
+                                        "Validee" => "Validée",
+                                        "EnPreparation" => "En préparation",
+                                        "Expediee" => "Expédiée",
+                                        "Livree" => "Livrée",
+                                        "Annulee" => "Annulée",
+                                        _ => s
+                                    };
+
+                                    if (s == Model.Statut)
+                                    {
+                                        <option value="@s" selected>@label</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@s">@label</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Mettre à jour le statut</button>
+                    </form>
+
+                    <hr />
+
+                    <h5 class="card-title mt-3">Numéro de suivi</h5>
+                    <form method="post" action="@Url.Action("MettreAJourSuivi","Commandes", new { area = "Admin" })">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.IdCommande" />
+                        <div class="input-group mb-3">
+                            <input type="text" name="numeroSuivi" value="@Model.NumeroSuivi" class="form-control" placeholder="Numéro de suivi" />
+                            <button class="btn btn-outline-secondary" type="submit">Enregistrer</button>
+                        </div>
+                    </form>
+
+                    <hr />
+                    <h6 class="text-muted">Informations</h6>
+                    <p><strong>Créée le:</strong> @Model.DateCommande.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p><strong>Mode livraison:</strong> @Model.ModeLivraison?.Nom</p>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Auto-close alerts
+            var alertEl = document.querySelector('.alert');
+            if (alertEl) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(function () {
+                    alertEl.style.transition = 'opacity 0.4s ease';
+                    alertEl.style.opacity = '0';
+                    setTimeout(function () { if (alertEl && alertEl.parentNode) alertEl.parentNode.removeChild(alertEl); }, 500);
+                }, 3500);
+            }
+
+            // Confirmation when setting status to Annulee
+            var statutForm = document.getElementById('formChangerStatut');
+            if (statutForm) {
+                statutForm.addEventListener('submit', function (e) {
+                    var sel = document.getElementById('nouveauStatut');
+                    if (sel && sel.value === 'Annulee') {
+                        if (!confirm('Confirmer l\'annulation de la commande ? Cette action remettra les produits en stock.')) {
+                            e.preventDefault();
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

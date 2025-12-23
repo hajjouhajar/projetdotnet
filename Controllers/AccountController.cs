@@ -119,6 +119,103 @@ namespace ECommerceApp.Controllers
             return View(model);
         }
 
+        // GET: Forgot password page (enter email)
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        // POST: Forgot password - generate token and show link in TempData (no email configured)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var utilisateur = await _context.Utilisateurs.FirstOrDefaultAsync(u => u.Email == model.Email);
+            if (utilisateur != null)
+            {
+                // generate secure token
+                var tokenBytes = new byte[32];
+                using (var rng = RandomNumberGenerator.Create())
+                {
+                    rng.GetBytes(tokenBytes);
+                }
+                var token = Convert.ToBase64String(tokenBytes).Replace("+", "-").Replace("/", "_");
+
+                utilisateur.PasswordResetToken = token;
+                utilisateur.PasswordResetTokenExpiry = DateTime.UtcNow.AddHours(1);
+                await _context.SaveChangesAsync();
+
+                // generate URL to reset password (dev friendly - shows link instead of sending email)
+                var resetUrl = Url.Action("ResetPassword", "Account", new { token = token }, Request.Scheme);
+                TempData["InfoMessage"] = "Lien de réinitialisation (dev) : " + resetUrl;
+            }
+            else
+            {
+                // Do not reveal whether email exists
+                TempData["InfoMessage"] = "Si cet email existe, vous recevrez bientôt un lien pour réinitialiser le mot de passe (fonctionnalité désactivée en dev).";
+            }
+
+            return RedirectToAction("ForgotPassword");
+        }
+
+        // GET: show reset password form (token in query)
+        public IActionResult ResetPassword(string token = null)
+        {
+            if (string.IsNullOrEmpty(token))
+            {
+                TempData["ErrorMessage"] = "Token manquant.";
+                return RedirectToAction("Login");
+            }
+
+            ViewBag.Token = token;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPasswordPost()
+        {
+            var token = Request.Form["token"].FirstOrDefault();
+            var nouveau = Request.Form["NouveauMotDePasse"].FirstOrDefault();
+            var confirm = Request.Form["ConfirmNouveauMotDePasse"].FirstOrDefault();
+
+            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(nouveau) || string.IsNullOrEmpty(confirm))
+            {
+                TempData["ErrorMessage"] = "Veuillez remplir tous les champs.";
+                return RedirectToAction("ResetPassword", new { token });
+            }
+
+            if (nouveau != confirm)
+            {
+                TempData["ErrorMessage"] = "Les mots de passe ne correspondent pas.";
+                return RedirectToAction("ResetPassword", new { token });
+            }
+
+            var utilisateur = await _context.Utilisateurs.FirstOrDefaultAsync(u => u.PasswordResetToken == token && u.PasswordResetTokenExpiry != null && u.PasswordResetTokenExpiry > DateTime.UtcNow);
+            if (utilisateur == null)
+            {
+                TempData["ErrorMessage"] = "Token invalide ou expiré.";
+                return RedirectToAction("ForgotPassword");
+            }
+
+            // update password
+            var salt = GenerateSalt();
+            utilisateur.SelMotDePasse = salt;
+            utilisateur.MotDePasseHache = HashPassword(nouveau, salt);
+            utilisateur.PasswordResetToken = null;
+            utilisateur.PasswordResetTokenExpiry = null;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Mot de passe réinitialisé avec succès. Veuillez vous connecter.";
+            return RedirectToAction("Login");
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()

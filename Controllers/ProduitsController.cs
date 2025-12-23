@@ -5,6 +5,7 @@ using ECommerceApp.Models;
 using ECommerceApp.ViewModels;
 using System.Linq;
 using System.Threading.Tasks;
+using System;
 
 namespace ECommerceApp.Controllers
 {
@@ -85,6 +86,57 @@ namespace ECommerceApp.Controllers
             ViewBag.CartCount = await GetCartCount();
 
             return View(produit);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddAvis(int idProduit, int note, string commentaire)
+        {
+            if (!User.Identity.IsAuthenticated)
+            {
+                // redirect to login with returnUrl
+                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Details", "Produits", new { id = idProduit }) });
+            }
+
+            var userId = GetUserId();
+            if (userId == 0)
+            {
+                TempData["ErrorMessage"] = "Impossible d'identifier l'utilisateur.";
+                return RedirectToAction("Details", new { id = idProduit });
+            }
+
+            if (note < 1 || note > 5)
+            {
+                TempData["ErrorMessage"] = "Veuillez sélectionner une note valide (1-5).";
+                return RedirectToAction("Details", new { id = idProduit });
+            }
+
+            if (string.IsNullOrWhiteSpace(commentaire) || commentaire.Length < 5)
+            {
+                TempData["ErrorMessage"] = "Le commentaire doit contenir au moins 5 caractères.";
+                return RedirectToAction("Details", new { id = idProduit });
+            }
+
+            var produit = await _context.Produits.FindAsync(idProduit);
+            if (produit == null)
+            {
+                return NotFound();
+            }
+
+            var avis = new AvisClient
+            {
+                IdProduit = idProduit,
+                IdUtilisateur = userId,
+                Note = note,
+                Commentaire = commentaire,
+                DateCreation = DateTime.Now
+            };
+
+            _context.AvisClients.Add(avis);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Merci pour votre avis !";
+            return RedirectToAction("Details", new { id = idProduit });
         }
 
         public async Task<IActionResult> Search(string q)

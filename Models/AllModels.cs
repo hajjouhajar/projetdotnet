@@ -39,6 +39,10 @@ namespace ECommerceApp.Models
 
         public DateTime DateCreation { get; set; } = DateTime.Now;
 
+        // Password reset token (nullable)
+        public string PasswordResetToken { get; set; }
+        public DateTime? PasswordResetTokenExpiry { get; set; }
+
         public virtual ICollection<Adresse> Adresses { get; set; } = new List<Adresse>();
         public virtual ICollection<Commande> Commandes { get; set; } = new List<Commande>();
         public virtual ICollection<AvisClient> Avis { get; set; } = new List<AvisClient>();

@@ -1,0 +1,48 @@
+﻿@model ECommerceApp.Models.Commande
+
+<div class="container my-5">
+    <h2>✅ Confirmation de la commande</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <p>Merci pour votre commande, <strong>@Model.Utilisateur?.Prenom @Model.Utilisateur?.Nom</strong> !</p>
+            <p>Numéro de commande : <strong>#@Model.IdCommande</strong></p>
+            <p>Date : @Model.DateCommande.ToString("dd/MM/yyyy HH:mm")</p>
+            <p>Montant total : <strong>@Model.MontantTotal.ToString("N2") DH</strong></p>
+            <p>Statut : <strong>@Model.Statut</strong></p>
+            <p>Adresse de livraison : @Model.AdresseLivraisonSnapshot</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Détails des articles</h5>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Prix unitaire</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ligne in Model.Lignes)
+                    {
+                        <tr>
+                            <td>@ligne.Variante?.Produit?.Nom</td>
+                            <td>@ligne.Quantite</td>
+                            <td>@ligne.PrixUnitaire.ToString("N2") DH</td>
+                            <td>@(ligne.PrixUnitaire * ligne.Quantite).ToString("N2") DH</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="/" class="btn btn-secondary">Retour à l'accueil</a>
+        <a href="/Account/Profile" class="btn btn-primary">Mon compte</a>
+    </div>
+</div>

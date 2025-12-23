@@ -1,0 +1,50 @@
+@model ECommerceApp.Models.Categorie
+@{
+    ViewData["Title"] = "Ajouter une catégorie";
+}
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">Ajouter une catégorie</div>
+        <div class="card-body">
+            <form asp-area="Admin" asp-controller="Categories" asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Nom</label>
+                    <input asp-for="Nom" class="form-control" />
+                    <span asp-validation-for="Nom" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea asp-for="Description" class="form-control"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Catégorie parent (optionnel)</label>
+                    <select asp-for="IdCategorieParent" class="form-select">
+                        <option value="">Aucun</option>
+                        @foreach (var pc in ViewBag.Categories as List<ECommerceApp.Models.Categorie>)
+                        {
+                            <option value="@pc.IdCategorie">@pc.Nom</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Image (fichier)</label>
+                    <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                </div>
+
+                <button class="btn btn-primary" type="submit">Ajouter</button>
+                <a href="/Admin/Categories" class="btn btn-secondary ms-2">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+}

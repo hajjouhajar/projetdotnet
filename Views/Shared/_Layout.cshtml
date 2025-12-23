@@ -1,141 +1,157 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ECommerceApp</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ECommerceApp.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ECommerceApp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2025 - ECommerceApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <!-- DEBUT DU CHATBOT -->
+    <title>@ViewData["Title"] - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        #chatbot-btn {
-            position: fixed; bottom: 20px; right: 20px;
-            background: #007bff; color: white; border: none;
-            border-radius: 50%; width: 60px; height: 60px;
-            font-size: 30px; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-            z-index: 9999; transition: transform 0.3s;
-        }
-        #chatbot-btn:hover { transform: scale(1.1); }
-
-        #chat-window {
-            display: none; position: fixed; bottom: 90px; right: 20px;
-            width: 320px; height: 400px; background: white;
-            border: 1px solid #ccc; border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 9999;
-            flex-direction: column; overflow: hidden;
-            font-family: Arial, sans-serif;
+        :root {
+            --primary-amber: #D4A650;
+            --secondary-green: #8B9B6E;
+            --accent-gold: #B8860B;
+            --light-cream: #F5F1E8;
+            --dark-brown: #5C4A33;
+            --warm-white: #FFF8E7;
         }
 
-        .chat-header { background: #007bff; color: white; padding: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-        .chat-body { flex: 1; padding: 10px; overflow-y: auto; background: #f8f9fa; display: flex; flex-direction: column; gap: 8px; }
-        .chat-footer { padding: 10px; border-top: 1px solid #eee; display: flex; gap: 5px; background: white; }
+        body {
+            background-color: var(--light-cream);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-        .msg { padding: 8px 12px; border-radius: 15px; max-width: 80%; font-size: 14px; line-height: 1.4; }
-        .msg-bot { background: #e9ecef; color: #333; align-self: flex-start; }
-        .msg-user { background: #007bff; color: white; align-self: flex-end; }
+        .admin-sidebar {
+            background-color: var(--dark-brown);
+            min-height: 100vh;
+            padding: 30px 0;
+            position: fixed;
+            width: 250px;
+        }
+
+        .sidebar-brand {
+            color: var(--primary-amber);
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+            .sidebar-menu li {
+                margin-bottom: 5px;
+            }
+
+            .sidebar-menu a {
+                color: white;
+                text-decoration: none;
+                padding: 15px 25px;
+                display: block;
+                transition: all 0.3s;
+                border-left: 4px solid transparent;
+            }
+
+                .sidebar-menu a:hover,
+                .sidebar-menu a.active {
+                    background-color: rgba(212, 166, 80, 0.2);
+                    border-left-color: var(--primary-amber);
+                }
+
+            .sidebar-menu i {
+                width: 25px;
+                margin-right: 10px;
+            }
+
+        .main-content {
+            margin-left: 0; /* default for non-admin */
+            padding: 30px;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .admin-header h1 {
+                color: var(--dark-brown);
+                font-size: 2rem;
+                font-weight: 700;
+                margin: 0;
+            }
+
+        /* Ajoutez les autres styles ici... */
     </style>
 
-    <button id="chatbot-btn" onclick="toggleChat()">🤖</button>
+    @* Render optional Styles section from views *@
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    @{
+        var area = (ViewContext.RouteData.Values["area"] ?? "").ToString();
+        var isAdminArea = string.Equals(area, "Admin", StringComparison.OrdinalIgnoreCase);
+    }
 
-    <div id="chat-window">
-        <div class="chat-header">
-            Assistant Pharmacie
-            <span onclick="toggleChat()" style="cursor: pointer; font-size: 20px;">&times;</span>
+    @if (isAdminArea)
+    {
+        <div class="admin-sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-leaf"></i> Admin
+            </div>
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="/Admin/Dashboard" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                        <i class="fas fa-chart-line"></i> Tableau de bord
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Produits" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Produits" ? "active" : "")">
+                        <i class="fas fa-box"></i> Produits
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Commandes" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Commandes" ? "active" : "")">
+                        <i class="fas fa-shopping-bag"></i> Commandes
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Categories" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Categories" ? "active" : "")">
+                        <i class="fas fa-tags"></i> Catégories
+                    </a>
+                </li>
+                <li>
+                    <a href="/Admin/Utilisateurs" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Utilisateurs" ? "active" : "")">
+                        <i class="fas fa-users"></i> Clients
+                    </a>
+                </li>
+                <li><a href="/"><i class="fas fa-home"></i> Retour au site</a></li>
+            </ul>
+
+            <!-- Render categories list and add-button in sidebar -->
+            @await Component.InvokeAsync("AdminCategoriesSidebar")
         </div>
-        <div id="chat-messages" class="chat-body">
-            <div class="msg msg-bot">Bonjour ! Je suis votre assistant IA. Comment puis-je vous aider ?</div>
+        <div class="main-content" style="margin-left:250px;">
+            @RenderBody()
         </div>
-        <div class="chat-footer">
-            <input type="text" id="user-input" placeholder="Posez votre question..." style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 20px; outline: none;">
-            <button onclick="sendMessage()" style="background: #007bff; color: white; border: none; padding: 8px 12px; border-radius: 20px; cursor: pointer;">➤</button>
+    }
+    else
+    {
+        <div class="main-content">
+            @RenderBody()
         </div>
-    </div>
+    }
 
-    <script>
-        function toggleChat() {
-            var chat = document.getElementById("chat-window");
-            chat.style.display = (chat.style.display === "none" || chat.style.display === "") ? "flex" : "none";
-        }
-
-        async function sendMessage() {
-            var input = document.getElementById("user-input");
-            var message = input.value;
-            if (!message.trim()) return;
-
-            var chatMessages = document.getElementById("chat-messages");
-
-            // 1. Afficher message utilisateur
-            chatMessages.innerHTML += `<div class="msg msg-user">${message}</div>`;
-            input.value = "";
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            // 2. Afficher "..."
-            var loadingId = "load-" + Date.now();
-            chatMessages.innerHTML += `<div id="${loadingId}" class="msg msg-bot">...</div>`;
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            try {
-                // 3. Envoyer au serveur
-                const response = await fetch('/ChatBot/Ask', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: message })
-                });
-                const data = await response.json();
-
-                // 4. Afficher réponse
-                document.getElementById(loadingId).remove();
-                chatMessages.innerHTML += `<div class="msg msg-bot">${data.reply}</div>`;
-
-            } catch (error) {
-                document.getElementById(loadingId).innerText = "Erreur de connexion.";
-            }
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        document.getElementById("user-input").addEventListener("keypress", function(e) {
-            if (e.key === "Enter") sendMessage();
-        });
-    </script>
-    <!-- FIN DU CHATBOT -->
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
