@@ -1,0 +1,422 @@
+@model ECommerceApp.Models.Utilisateur
+@{
+    ViewData["Title"] = "Détails du client";
+    var nombreCommandes = ViewBag.NombreCommandes ?? 0;
+    var montantTotal = ViewBag.MontantTotalAchats ?? 0m;
+    var derniereCommande = ViewBag.DerniereCommande;
+}
+
+<div class="container-fluid mt-4">
+    <!-- En-tête avec bouton retour fonctionnel -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-user-circle"></i> Détails du client</h2>
+        <a asp-area="Admin" asp-controller="Utilisateurs" asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    <!-- Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- Colonne gauche - Informations client -->
+        <div class="col-md-4">
+            <!-- Carte profil -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-id-card"></i> Informations Personnelles</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="avatar-circle bg-primary text-white mx-auto"
+                             style="width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px;">
+                            @Model.Prenom.Substring(0, 1)@Model.Nom.Substring(0, 1)
+                        </div>
+                        <h4 class="mt-3">@Model.Prenom @Model.Nom</h4>
+                        @if (Model.Role == "Admin")
+                        {
+                            <span class="badge bg-danger fs-6">
+                                <i class="fas fa-user-shield"></i> Administrateur
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary fs-6">
+                                <i class="fas fa-user"></i> Client
+                            </span>
+                        }
+                    </div>
+
+                    <hr>
+
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong><i class="fas fa-hashtag"></i> ID:</strong></td>
+                            <td>#@Model.IdUtilisateur</td>
+                        </tr>
+                        <tr>
+                            <td><strong><i class="fas fa-envelope"></i> Email:</strong></td>
+                            <td>@Model.Email</td>
+                        </tr>
+                        <tr>
+                            <td><strong><i class="fas fa-phone"></i> Téléphone:</strong></td>
+                            <td>@(string.IsNullOrEmpty(Model.Telephone) ? "Non renseigné" : Model.Telephone)</td>
+                        </tr>
+                        <tr>
+                            <td><strong><i class="fas fa-calendar"></i> Membre depuis:</strong></td>
+                            <td>@Model.DateCreation.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                        <tr>
+                            <td><strong><i class="fas fa-check-circle"></i> Statut:</strong></td>
+                            <td>
+                                @if (Model.EstActif)
+                                {
+                                    <span class="badge bg-success">Actif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactif</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Actions rapides -->
+                    <div class="d-grid gap-2 mt-3">
+                        <form method="post" asp-action="ChangerStatut" asp-route-id="@Model.IdUtilisateur">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn @(Model.EstActif ? "btn-warning" : "btn-success") w-100">
+                                <i class="fas fa-@(Model.EstActif ? "ban" : "check")"></i>
+                                @(Model.EstActif ? "Désactiver le compte" : "Activer le compte")
+                            </button>
+                        </form>
+
+                        <button type="button" class="btn btn-info w-100" data-bs-toggle="modal" data-bs-target="#changeRoleModal">
+                            <i class="fas fa-user-cog"></i> Changer le rôle
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques commandes -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Statistiques d'achat</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h3 class="text-primary">@nombreCommandes</h3>
+                            <small class="text-muted">Commandes</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h3 class="text-success">@montantTotal.ToString("C")</h3>
+                            <small class="text-muted">Total dépensé</small>
+                        </div>
+                    </div>
+                    @if (derniereCommande != null)
+                    {
+                        <hr>
+                        <p class="mb-0">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-alt"></i> Dernière commande:
+                                <strong>@((DateTime)derniereCommande).ToString("dd/MM/yyyy")</strong>
+                            </small>
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne droite - Détails supplémentaires -->
+        <div class="col-md-8">
+            <!-- Onglets -->
+            <ul class="nav nav-tabs" id="userTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="addresses-tab" data-bs-toggle="tab"
+                            data-bs-target="#addresses" type="button">
+                        <i class="fas fa-map-marker-alt"></i> Adresses (@(Model.Adresses?.Count ?? 0))
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="orders-tab" data-bs-toggle="tab"
+                            data-bs-target="#orders" type="button">
+                        <i class="fas fa-shopping-cart"></i> Commandes (@nombreCommandes)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reviews-tab" data-bs-toggle="tab"
+                            data-bs-target="#reviews" type="button">
+                        <i class="fas fa-star"></i> Avis (@(Model.Avis?.Count ?? 0))
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content border border-top-0 p-3" id="userTabsContent">
+                <!-- Onglet Adresses -->
+                <div class="tab-pane fade show active" id="addresses">
+                    @if (Model.Adresses != null && Model.Adresses.Any())
+                    {
+                        <div class="row">
+                            @foreach (var adresse in Model.Adresses)
+                            {
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <i class="fas fa-home"></i> Adresse #@adresse.IdAdresse
+                                                @if (adresse.EstDefaut)
+                                                {
+                                                    <span class="badge bg-primary">Par défaut</span>
+                                                }
+                                            </h6>
+                                            <p class="card-text mb-0">
+                                                <i class="fas fa-map-pin"></i> @adresse.Rue<br>
+                                                @adresse.CodePostal @adresse.Ville<br>
+                                                @adresse.Pays
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> Aucune adresse enregistrée.
+                        </div>
+                    }
+                </div>
+
+                <!-- Onglet Commandes -->
+                <div class="tab-pane fade" id="orders">
+                    @if (Model.Commandes != null && Model.Commandes.Any())
+                    {
+                        @foreach (var cmd in Model.Commandes.OrderByDescending(c => c.DateCommande))
+                        {
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3">
+                                            <strong>Commande #@cmd.IdCommande</strong>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar"></i> @cmd.DateCommande.ToString("dd/MM/yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <strong class="text-success">@cmd.MontantTotal.ToString("C")</strong>
+                                        </div>
+                                        <div class="col-md-2">
+                                            @{
+                                                var badgeClass = cmd.Statut switch
+                                                {
+                                                    "EnAttente" => "bg-warning text-dark",
+                                                    "Validee" => "bg-info",
+                                                    "EnPreparation" => "bg-primary",
+                                                    "Expediee" => "bg-secondary",
+                                                    "Livree" => "bg-success",
+                                                    "Annulee" => "bg-danger",
+                                                    _ => "bg-secondary"
+                                                };
+                                            }
+                                            <span class="badge @badgeClass">@cmd.Statut</span>
+                                        </div>
+                                        <div class="col-md-2 text-end">
+                                            <button class="btn btn-sm btn-outline-primary"
+                                                    type="button"
+                                                    data-bs-toggle="collapse"
+                                                    data-bs-target="#order_@cmd.IdCommande">
+                                                <i class="fas fa-chevron-down"></i> Détails
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="collapse" id="order_@cmd.IdCommande">
+                                    <div class="card-body bg-light">
+                                        <h6><i class="fas fa-box"></i> Contenu de la commande:</h6>
+                                        @if (cmd.Lignes != null && cmd.Lignes.Any())
+                                        {
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Produit</th>
+                                                            <th>Variante</th>
+                                                            <th>Quantité</th>
+                                                            <th>Prix unitaire</th>
+                                                            <th>Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var ligne in cmd.Lignes)
+                                                        {
+                                                            <tr>
+                                                                <td>
+                                                                    <div class="d-flex align-items-center">
+                                                                        @if (ligne.Variante?.Produit?.Images != null && ligne.Variante.Produit.Images.Any())
+                                                                        {
+                                                                            <img src="@ligne.Variante.Produit.Images.FirstOrDefault()?.UrlImage"
+                                                                                 alt="@ligne.Variante.Produit.Nom"
+                                                                                 style="width: 40px; height: 40px; object-fit: cover;"
+                                                                                 class="me-2">
+                                                                        }
+                                                                        <span>@(ligne.Variante?.Produit?.Nom ?? "Produit inconnu")</span>
+                                                                    </div>
+                                                                </td>
+                                                                <td>
+                                                                    @if (!string.IsNullOrEmpty(ligne.Variante?.Couleur) || !string.IsNullOrEmpty(ligne.Variante?.Taille))
+                                                                    {
+                                                                        <small>
+                                                                            @if (!string.IsNullOrEmpty(ligne.Variante?.Couleur))
+                                                                            {
+                                                                                <span>@ligne.Variante.Couleur</span>
+                                                                            }
+                                                                            @if (!string.IsNullOrEmpty(ligne.Variante?.Taille))
+                                                                            {
+                                                                                <span> | @ligne.Variante.Taille</span>
+                                                                            }
+                                                                        </small>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <small class="text-muted">Standard</small>
+                                                                    }
+                                                                </td>
+                                                                <td>@ligne.Quantite</td>
+                                                                <td>@ligne.PrixUnitaire.ToString("C")</td>
+                                                                <td><strong>@((ligne.Quantite * ligne.PrixUnitaire).ToString("C"))</strong></td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                        <hr>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p class="mb-0">
+                                                    <strong>Adresse de livraison:</strong><br>
+                                                    @Html.Raw(cmd.AdresseLivraisonSnapshot.Replace("\n", "<br>"))
+                                                </p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                @if (!string.IsNullOrEmpty(cmd.NumeroSuivi))
+                                                {
+                                                    <p class="mb-0">
+                                                        <strong>Numéro de suivi:</strong> @cmd.NumeroSuivi
+                                                    </p>
+                                                }
+                                                <p class="mb-0">
+                                                    <strong>Frais de livraison:</strong> @cmd.FraisLivraison.ToString("C")
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> Aucune commande enregistrée.
+                        </div>
+                    }
+                </div>
+
+                <!-- Onglet Avis -->
+                <div class="tab-pane fade" id="reviews">
+                    @if (Model.Avis != null && Model.Avis.Any())
+                    {
+                        @foreach (var avis in Model.Avis.OrderByDescending(a => a.DateCreation))
+                        {
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title">
+                                                <a href="/Produits/Details/@avis.IdProduit" class="text-decoration-none">
+                                                    <i class="fas fa-box"></i> Voir le produit
+                                                </a>
+                                            </h6>
+                                            <div class="mb-2">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <i class="fas fa-star @(i <= avis.Note ? "text-warning" : "text-muted")"></i>
+                                                }
+                                                <span class="ms-2">(@avis.Note/5)</span>
+                                            </div>
+                                            <p class="card-text">@avis.Commentaire</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar"></i> @avis.DateCreation.ToString("dd/MM/yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> Aucun avis publié.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Changer Rôle -->
+<div class="modal fade" id="changeRoleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Changer le rôle de l'utilisateur</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-action="ChangerRole" asp-route-id="@Model.IdUtilisateur">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <p>Rôle actuel: <strong>@Model.Role</strong></p>
+                    <div class="form-group">
+                        <label for="nouveauRole">Nouveau rôle:</label>
+                        <select name="nouveauRole" id="nouveauRole" class="form-select" required>
+                            <option value="Client" selected="@(Model.Role == "Client")">Client</option>
+                            <option value="Admin" selected="@(Model.Role == "Admin")">Administrateur</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Confirmer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+    </script>
+}

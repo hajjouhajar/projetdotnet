@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ECommerceApp.Data;
 using ECommerceApp.ViewModels;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace ECommerceApp.Controllers
@@ -24,7 +25,6 @@ namespace ECommerceApp.Controllers
                     .Where(c => c.IdCategorieParent == null)
                     .Take(4)
                     .ToListAsync(),
-
                 ProduitsMisEnAvant = await _context.Produits
                     .Include(p => p.Images)
                     .Include(p => p.Avis)
@@ -34,7 +34,6 @@ namespace ECommerceApp.Controllers
             };
 
             ViewBag.CartCount = await GetCartCount();
-
             return View(model);
         }
 
@@ -48,7 +47,6 @@ namespace ECommerceApp.Controllers
                     var panier = await _context.Paniers
                         .Include(p => p.Articles)
                         .FirstOrDefaultAsync(p => p.IdUtilisateur == userId);
-
                     return panier?.Articles.Sum(a => a.Quantite) ?? 0;
                 }
             }
@@ -61,8 +59,8 @@ namespace ECommerceApp.Controllers
             return View();
         }
 
-        // Action used for fallback NotFound route
-        public IActionResult NotFound()
+        // Action utilisée pour la route NotFound - Masque intentionnellement la méthode héritée
+        public new IActionResult NotFound()
         {
             Response.StatusCode = 404;
             return View("NotFound");
@@ -70,10 +68,10 @@ namespace ECommerceApp.Controllers
 
         private int GetUserId()
         {
-            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-            if (userIdClaim != null)
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
             {
-                return int.Parse(userIdClaim.Value);
+                return userId;
             }
             return 0;
         }

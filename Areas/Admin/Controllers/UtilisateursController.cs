@@ -1,17 +1,19 @@
-ï»¿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using ECommerceApp.Data;
 using ECommerceApp.Models;
+using System;
 using System.Linq;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
-using System.Collections.Generic;
 
-namespace ECommerceApp.Controllers.Admin
+namespace ECommerceApp.Areas.Admin.Controllers
 {
     [Area("Admin")]
     [Authorize(Roles = "Admin")]
-    [Route("Admin/Utilisateurs")]
     public class UtilisateursController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -21,8 +23,8 @@ namespace ECommerceApp.Controllers.Admin
             _context = context;
         }
 
-        // GET: Liste des utilisateurs
-        [HttpGet("")]
+        // GET: Admin/Utilisateurs
+        [HttpGet]
         public async Task<IActionResult> Index(string role = "", string search = "", int page = 1, int pageSize = 20)
         {
             var query = _context.Utilisateurs.AsQueryable();
@@ -50,9 +52,8 @@ namespace ECommerceApp.Controllers.Admin
             ViewBag.Role = role;
             ViewBag.Search = search;
             ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = (int)System.Math.Ceiling(totalItems / (double)pageSize);
+            ViewBag.TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
 
-            // Statistiques
             ViewBag.TotalClients = await _context.Utilisateurs.CountAsync(u => u.Role == "Client");
             ViewBag.TotalAdmins = await _context.Utilisateurs.CountAsync(u => u.Role == "Admin");
             ViewBag.UtilisateursActifs = await _context.Utilisateurs.CountAsync(u => u.EstActif);
@@ -60,71 +61,101 @@ namespace ECommerceApp.Controllers.Admin
             return View(utilisateurs);
         }
 
-        // GET: DÃ©tails d'un utilisateur
-        [HttpGet("Details/{id}")]
+        // GET: Admin/Utilisateurs/Details/5
+        [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
             var utilisateur = await _context.Utilisateurs
                 .Include(u => u.Adresses)
+                .Include(u => u.Avis)
                 .Include(u => u.Commandes)
                     .ThenInclude(c => c.Lignes)
+                        .ThenInclude(l => l.Variante)
+                            .ThenInclude(v => v.Produit)
+                                .ThenInclude(p => p.Images)
                 .FirstOrDefaultAsync(u => u.IdUtilisateur == id);
 
-            if (utilisateur == null) return NotFound();
+            if (utilisateur == null)
+            {
+                return NotFound();
+            }
 
-            // Statistiques de l'utilisateur
-            ViewBag.NombreCommandes = utilisateur.Commandes.Count;
-            ViewBag.MontantTotalAchats = utilisateur.Commandes
+            ViewBag.NombreCommandes = utilisateur.Commandes?.Count ?? 0;
+            ViewBag.MontantTotalAchats = utilisateur.Commandes?
                 .Where(c => c.Statut != "Annulee")
-                .Sum(c => c.MontantTotal);
-            ViewBag.DerniereCommande = utilisateur.Commandes
+                .Sum(c => (decimal?)c.MontantTotal) ?? 0m;
+            ViewBag.DerniereCommande = utilisateur.Commandes?
                 .OrderByDescending(c => c.DateCommande)
                 .FirstOrDefault()?.DateCommande;
 
             return View(utilisateur);
         }
 
-        // GET: Create user form
-        [HttpGet("Create")]
+        // GET: Admin/Utilisateurs/Create
+        [HttpGet]
         public IActionResult Create()
         {
             return View();
         }
 
-        [HttpPost("Create")]
+        // POST: Admin/Utilisateurs/Create
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Utilisateur model)
         {
-            if (!ModelState.IsValid) return View(model);
+            // Enlever les erreurs de validation pour les champs non requis
+            ModelState.Remove("MotDePasseHache");
+            ModelState.Remove("SelMotDePasse");
+            ModelState.Remove("DateCreation");
 
-            // set default password (should be changed later)
-            var salt = GenerateSalt();
-            model.SelMotDePasse = salt;
-            model.MotDePasseHache = HashPassword("Password123", salt);
-            model.Role = model.Role ?? "Client";
-            model.EstActif = true;
-            model.DateCreation = System.DateTime.Now;
+            if (!ModelState.IsValid)
+            {
+                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    Console.WriteLine($"Erreur validation: {error.ErrorMessage}");
+                }
+                return View(model);
+            }
 
-            _context.Utilisateurs.Add(model);
-            await _context.SaveChangesAsync();
+            try
+            {
+                var salt = GenerateSalt();
+                model.SelMotDePasse = salt;
+                model.MotDePasseHache = HashPassword("Password123", salt);
+                model.Role = string.IsNullOrEmpty(model.Role) ? "Client" : model.Role;
+                model.EstActif = true;
+                model.DateCreation = DateTime.Now;
 
-            TempData["SuccessMessage"] = "Utilisateur crÃ©Ã© avec succÃ¨s.";
-            return RedirectToAction(nameof(Index));
+                _context.Utilisateurs.Add(model);
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = $"Utilisateur {model.Prenom} {model.Nom} créé avec succès.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Erreur lors de la création: {ex.Message}";
+                return View(model);
+            }
         }
 
-        // POST: DÃ©sactiver/RÃ©activer un compte
-        [HttpPost("ChangerStatut/{id}")]
+        // POST: Admin/Utilisateurs/ChangerStatut/5
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangerStatut(int id)
         {
             var utilisateur = await _context.Utilisateurs.FindAsync(id);
-            if (utilisateur == null) return NotFound();
-
-            // EmpÃªcher de dÃ©sactiver son propre compte
-            var currentUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value);
-            if (utilisateur.IdUtilisateur == currentUserId)
+            if (utilisateur == null)
             {
-                TempData["ErrorMessage"] = "Vous ne pouvez pas dÃ©sactiver votre propre compte.";
+                return NotFound();
+            }
+
+            var currentUserIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (currentUserIdClaim != null &&
+                int.TryParse(currentUserIdClaim.Value, out var currentUserId) &&
+                utilisateur.IdUtilisateur == currentUserId)
+            {
+                TempData["ErrorMessage"] = "Vous ne pouvez pas désactiver votre propre compte.";
                 return RedirectToAction(nameof(Details), new { id });
             }
 
@@ -132,75 +163,81 @@ namespace ECommerceApp.Controllers.Admin
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = utilisateur.EstActif
-                ? "Compte rÃ©activÃ© avec succÃ¨s."
-                : "Compte dÃ©sactivÃ© avec succÃ¨s.";
-
+                ? "Compte réactivé avec succès."
+                : "Compte désactivé avec succès.";
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Supprimer utilisateur
-        [HttpPost("Delete/{id}")]
+        // POST: Admin/Utilisateurs/Delete/5
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var utilisateur = await _context.Utilisateurs.FindAsync(id);
-            if (utilisateur == null) return NotFound();
+            if (utilisateur == null)
+            {
+                return NotFound();
+            }
 
             _context.Utilisateurs.Remove(utilisateur);
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Utilisateur supprimÃ©.";
+            TempData["SuccessMessage"] = "Utilisateur supprimé.";
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Changer le rÃ´le d'un utilisateur
-        [HttpPost("ChangerRole/{id}")]
+        // POST: Admin/Utilisateurs/ChangerRole/5
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangerRole(int id, string nouveauRole)
         {
             var utilisateur = await _context.Utilisateurs.FindAsync(id);
-            if (utilisateur == null) return NotFound();
+            if (utilisateur == null)
+            {
+                return NotFound();
+            }
 
             if (nouveauRole != "Admin" && nouveauRole != "Client")
             {
-                TempData["ErrorMessage"] = "RÃ´le invalide.";
+                TempData["ErrorMessage"] = "Rôle invalide.";
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            // EmpÃªcher de changer son propre rÃ´le
-            var currentUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value);
-            if (utilisateur.IdUtilisateur == currentUserId)
+            var currentUserIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (currentUserIdClaim != null &&
+                int.TryParse(currentUserIdClaim.Value, out var currentUserId) &&
+                utilisateur.IdUtilisateur == currentUserId)
             {
-                TempData["ErrorMessage"] = "Vous ne pouvez pas modifier votre propre rÃ´le.";
+                TempData["ErrorMessage"] = "Vous ne pouvez pas modifier votre propre rôle.";
                 return RedirectToAction(nameof(Details), new { id });
             }
 
             utilisateur.Role = nouveauRole;
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = $"RÃ´le changÃ© vers '{nouveauRole}' avec succÃ¨s.";
+            TempData["SuccessMessage"] = $"Rôle changé vers '{nouveauRole}' avec succès.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        // Helper methods
+        // Méthodes privées d'aide
         private string GenerateSalt()
         {
             byte[] saltBytes = new byte[32];
-            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            using (var rng = RandomNumberGenerator.Create())
             {
                 rng.GetBytes(saltBytes);
             }
-            return System.Convert.ToBase64String(saltBytes);
+            return Convert.ToBase64String(saltBytes);
         }
 
         private string HashPassword(string password, string salt)
         {
-            using (var sha256 = System.Security.Cryptography.SHA256.Create())
+            using (var sha256 = SHA256.Create())
             {
                 var saltedPassword = password + salt;
-                byte[] saltedPasswordBytes = System.Text.Encoding.UTF8.GetBytes(saltedPassword);
+                byte[] saltedPasswordBytes = Encoding.UTF8.GetBytes(saltedPassword);
                 byte[] hashBytes = sha256.ComputeHash(saltedPasswordBytes);
-                return System.Convert.ToBase64String(hashBytes);
+                return Convert.ToBase64String(hashBytes);
             }
         }
     }
