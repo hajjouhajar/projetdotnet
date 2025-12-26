@@ -1,615 +1,257 @@
 ﻿@model HomeViewModel
 @{
-    ViewData["Title"] = "Accueil - Boutique Naturelle";
-    Layout = null; /* On force l'absence de layout pour éviter les conflits */
+    ViewData["Title"] = "Accueil";
+    // By removing Layout = null, we use _Layout.cshtml automatically
 }
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"]</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+@section Styles {
     <style>
-        :root {
-            --primary-amber: #D4A650;
-            --secondary-green: #8B9B6E;
-            --accent-gold: #B8860B;
-            --light-cream: #F5F1E8;
-            --dark-brown: #5C4A33;
-            --warm-white: #FFF8E7;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--warm-white);
-            color: var(--dark-brown);
-        }
-
-        /* Hero Section */
         .hero-section {
             position: relative;
-            height: 600px;
-            overflow: hidden;
-            background: linear-gradient(135deg, var(--primary-amber) 0%, var(--secondary-green) 100%);
-        }
-
-        .hero-bg-image {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: url('/images/hero-oils.jpg');
+            background: linear-gradient(rgba(92, 74, 51, 0.7), rgba(92, 74, 51, 0.5)), url('/images/hero-bg.jpg'); /* You'll need an image or color */
+            background-color: var(--primary-brown);
             background-size: cover;
             background-position: center;
-            opacity: 0.3;
-            z-index: 1;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 2;
-            height: 100%;
+            height: 600px;
             display: flex;
             align-items: center;
             justify-content: center;
-            text-align: center;
             color: white;
-            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 50px 50px;
+            margin-bottom: 50px;
         }
 
-            .hero-content h1 {
-                font-size: 3.5rem;
-                font-weight: 700;
-                text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
-                margin-bottom: 20px;
-                animation: fadeInUp 1s ease-out;
-            }
+        .hero-title {
+            font-size: 4rem;
+            color:white;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-family: 'Playfair Display', serif;
+        }
 
-            .hero-content p {
-                font-size: 1.5rem;
-                margin-bottom: 30px;
-                text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
-                animation: fadeInUp 1.2s ease-out;
-            }
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
 
         .btn-hero {
-            background-color: var(--accent-gold);
+            background-color: var(--primary-gold);
             color: white;
             padding: 15px 40px;
             border-radius: 50px;
-            text-decoration: none;
             font-size: 1.2rem;
             font-weight: 600;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-            animation: fadeInUp 1.4s ease-out;
-            display: inline-block;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            text-decoration: none;
         }
 
-            .btn-hero:hover {
-                background-color: white;
-                color: var(--accent-gold);
-                border-color: var(--accent-gold);
-                transform: translateY(-3px);
-                box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-            }
-
-        @@keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Navbar */
-        .navbar-custom {
-            background-color: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            padding: 15px 0;
-        }
-
-        .navbar-brand {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--primary-amber) !important;
-        }
-
-        .nav-link {
-            color: var(--dark-brown) !important;
-            font-weight: 500;
-            margin: 0 15px;
-            transition: color 0.3s;
-        }
-
-            .nav-link:hover {
-                color: var(--primary-amber) !important;
-            }
-
-        .search-bar {
-            width: 400px;
-            border-radius: 30px;
-            border: 2px solid var(--light-cream);
-            padding: 8px 20px;
-        }
-
-        .cart-icon {
-            position: relative;
-            color: var(--primary-amber);
-            font-size: 1.5rem;
-            transition: transform 0.3s;
-        }
-
-        .cart-badge {
-            position: absolute;
-            top: -8px;
-            right: -10px;
-            background: linear-gradient(135deg, var(--accent-gold), var(--primary-amber));
+        .btn-hero:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(212, 166, 80, 0.4);
             color: white;
-            border-radius: 50%;
-            width: 22px;
-            height: 22px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-            animation: pulse 2s infinite;
         }
 
-        @@keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.1);
-            }
-        }
-
-        /* Categories & Products */
-        .categories-section {
-            padding: 80px 0;
-            background-color: var(--light-cream);
-        }
-
-        .section-title {
+        .feature-icon-box {
             text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            height: 100%;
+        }
+
+        .feature-icon-box:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
             font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--dark-brown);
-            margin-bottom: 50px;
-            position: relative;
+            color: var(--primary-gold);
+            margin-bottom: 20px;
         }
 
         .category-card {
-            background: white;
+            position: relative;
             border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            cursor: pointer;
+            height: 300px;
             margin-bottom: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
         }
 
-        .category-image {
+        .category-card img {
             width: 100%;
-            height: 250px;
+            height: 100%;
             object-fit: cover;
+            transition: transform 0.5s;
         }
 
-        .category-content {
-            padding: 25px;
-            text-align: center;
+        .category-card:hover img {
+            transform: scale(1.1);
         }
 
-        .featured-products {
-            padding: 80px 0;
-            background-color: var(--warm-white);
+        .category-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
         }
 
         .product-card {
-            background: white;
+            border: none;
             border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            margin-bottom: 30px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .product-img-wrapper {
             position: relative;
+            height: 250px;
+            overflow: hidden;
+            border-radius: 15px 15px 0 0;
         }
 
-        .product-badge {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background-color: var(--accent-gold);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            z-index: 10;
-        }
-
-        .product-image {
+        .product-img-wrapper img {
             width: 100%;
-            height: 280px;
+            height: 100%;
             object-fit: cover;
         }
 
-        .product-content {
-            padding: 20px;
-        }
-
-        .product-title {
-            font-size: 1.2rem;
+        .badge-new {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: var(--nature-green);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
             font-weight: 600;
-            color: var(--dark-brown);
-            margin-bottom: 10px;
-            min-height: 50px;
-        }
-
-        .product-price {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-amber);
-            margin-bottom: 15px;
-        }
-
-        .btn-add-cart {
-            width: 100%;
-            background-color: var(--secondary-green);
-            color: white;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-            .btn-add-cart:hover {
-                background-color: var(--primary-amber);
-                transform: scale(1.02);
-            }
-
-        /* Footer */
-        .footer {
-            background-color: var(--dark-brown);
-            color: white;
-            padding: 50px 0 20px;
-        }
-
-            .footer h5 {
-                color: var(--primary-amber);
-                margin-bottom: 20px;
-                font-weight: 600;
-            }
-
-            .footer a, .social-icons a {
-                color: white;
-                text-decoration: none;
-                transition: color 0.3s;
-                margin-bottom: 10px;
-                display: block;
-            }
-
-        .social-icons a {
-            display: inline-block;
-            margin-right: 15px;
-            font-size: 1.5rem;
-        }
-
-            .footer a:hover, .social-icons a:hover {
-                color: var(--primary-amber);
-            }
-
-        @@media (max-width: 768px) {
-            .hero-content h1 {
-                font-size: 2rem;
-            }
-
-            .search-bar {
-                width: 100%;
-                margin: 10px 0;
-            }
-        }
-
-        /* --- STYLE DU CHATBOT --- */
-        #chatbot-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #D4A650;
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 60px;
-            height: 60px;
-            font-size: 30px;
-            cursor: pointer;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-            z-index: 9999;
-            transition: transform 0.3s;
-        }
-
-            #chatbot-btn:hover {
-                transform: scale(1.1);
-            }
-
-        #chat-window {
-            display: none;
-            position: fixed;
-            bottom: 90px;
-            right: 20px;
-            width: 320px;
-            height: 400px;
-            background: white;
-            border: 1px solid #ccc;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            z-index: 9999;
-            flex-direction: column;
-            overflow: hidden;
-            font-family: Arial, sans-serif;
-        }
-
-        .chat-header {
-            background: #D4A650;
-            color: white;
-            padding: 12px;
-            font-weight: bold;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .chat-body {
-            flex: 1;
-            padding: 10px;
-            overflow-y: auto;
-            background: #FFF8E7;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .chat-footer {
-            padding: 10px;
-            border-top: 1px solid #eee;
-            display: flex;
-            gap: 5px;
-            background: white;
-        }
-
-        .msg {
-            padding: 8px 12px;
-            border-radius: 15px;
-            max-width: 80%;
-            font-size: 14px;
-            line-height: 1.4;
-        }
-
-        .msg-bot {
-            background: white;
-            border: 1px solid #ddd;
-            color: #5C4A33;
-            align-self: flex-start;
-        }
-
-        .msg-user {
-            background: #D4A650;
-            color: white;
-            align-self: flex-end;
         }
     </style>
-</head>
-<body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
-        <div class="container">
-            <a class="navbar-brand" href="/">
-                <i class="fas fa-leaf"></i> NatureBoutique
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav mx-auto">
-                    <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/Produits">Produits</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/Categories">Catégories</a></li>
-                </ul>
-                <form class="d-flex" action="/Produits/Search" method="get">
-                    <input class="form-control search-bar" type="search" name="q" placeholder="Rechercher..." aria-label="Search">
-                </form>
-                <div class="ms-3 d-flex align-items-center gap-3">
-                    @if (User.Identity.IsAuthenticated)
-                    {
-                        <div class="dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="fas fa-user-circle me-2"></i> @User.Identity.Name</a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="/Account/Profile">Profil</a></li>
-                                <li>
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                        <button type="submit" class="dropdown-item text-danger">Déconnexion</button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="/Panier" class="cart-icon position-relative">
-                            <i class="fas fa-shopping-cart"></i>
-                            @if (ViewBag.CartCount > 0)
-                            {
-                                <span class="cart-badge">@ViewBag.CartCount</span>
-                            }
-                        </a>
-                    }
-                    else
-                    {
-                        <a href="/Account/Login" class="btn btn-outline-primary">Connexion</a>
-                        <a href="/Account/Register" class="btn btn-primary">Inscription</a>
-                    }
-                </div>
+}
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <h1 class="hero-title">NatureMarket</h1>
+        <p class="hero-subtitle">Redécouvrez l'authenticité des produits naturels et bio.</p>
+        <a href="/Produits" class="btn-hero"><i class="fas fa-shopping-bag me-2"></i> Explorer le Catalogue</a>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-icon-box">
+                <i class="fas fa-leaf feature-icon"></i>
+                <h4 class="mb-3">100% Naturel</h4>
+                <p class="text-muted">Des produits certifiés bio, respectueux de l'environnement et de votre santé.</p>
             </div>
         </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <div class="hero-bg-image"></div>
-        <div class="hero-content">
-            <div>
-                <h1>Découvrez la Beauté Naturelle</h1>
-                <p>Huiles essentielles et produits bio de qualité premium</p>
-                <a href="/Produits" class="btn-hero">Explorer nos produits</a>
+        <div class="col-md-4">
+            <div class="feature-icon-box">
+                <i class="fas fa-truck-fast feature-icon"></i>
+                <h4 class="mb-3">Livraison Rapide</h4>
+                <p class="text-muted">Recevez vos commandes en 24/48h partout au Maroc avec suivi en temps réel.</p>
             </div>
         </div>
-    </section>
-
-    <!-- Section Catégories -->
-    <section class="categories-section">
-        <div class="container">
-            <h2 class="section-title">Nos Catégories</h2>
-            <div class="row">
-                @foreach (var categorie in Model.Categories)
-                {
-                    <div class="col-md-3 col-sm-6">
-                        <div class="category-card" onclick="window.location.href='/Produits/Categorie/@categorie.IdCategorie'">
-                            <img src="@(categorie.UrlImage ?? "/images/default-category.jpg")" alt="@categorie.Nom" class="category-image">
-                            <div class="category-content">
-                                <h3>@categorie.Nom</h3>
-                            </div>
-                        </div>
-                    </div>
-                }
+        <div class="col-md-4">
+            <div class="feature-icon-box">
+                <i class="fas fa-shield-alt feature-icon"></i>
+                <h4 class="mb-3">Paiement Sécurisé</h4>
+                <p class="text-muted">Transactions protégées et garantie satisfait ou remboursé sous 30 jours.</p>
             </div>
-        </div>
-    </section>
-
-    <!-- Section Produits -->
-    <section class="featured-products">
-        <div class="container">
-            <h2 class="section-title">Produits Populaires</h2>
-            <div class="row">
-                @foreach (var produit in Model.ProduitsMisEnAvant)
-                {
-                    <div class="col-lg-3 col-md-4 col-sm-6">
-                        <div class="product-card">
-                            <span class="product-badge">Populaire</span>
-                            <a href="/Produits/Details/@produit.IdProduit">
-                                <img src="@(produit.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg")" alt="@produit.Nom" class="product-image">
-                            </a>
-                            <div class="product-content">
-                                <h4 class="product-title">@produit.Nom</h4>
-                                <div class="product-price">@produit.PrixBase.ToString("N2") DH</div>
-                                <button class="btn-add-cart" onclick="addToCart(@produit.IdProduit)">
-                                    <i class="fas fa-cart-plus"></i> Ajouter au panier
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container text-center">
-            <p>&copy; 2025 NatureBoutique. Tous droits réservés.</p>
-        </div>
-    </footer>
-
-    <!-- Scripts et Chatbot -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Script Panier -->
-    <script>
-        function addToCart(productId) {
-            if (!@(User.Identity.IsAuthenticated ? "true" : "false")) {
-                window.location.href = '/Account/Login';
-                return;
-            }
-            fetch(`/Panier/Add?productId=${productId}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' }
-            }).then(r => r.json()).then(d => {
-                if(d.success) alert('Ajouté au panier !'); else alert('Erreur');
-            });
-        }
-    </script>
-
-    <!-- HTML CHATBOT -->
-    <button id="chatbot-btn" onclick="toggleChat()">🤖</button>
-
-    <div id="chat-window">
-        <div class="chat-header">
-            Assistant NatureBoutique
-            <span onclick="toggleChat()" style="cursor: pointer; font-size: 20px;">&times;</span>
-        </div>
-        <div id="chat-messages" class="chat-body">
-            <div class="msg msg-bot">Bonjour ! Je suis votre assistant. Une question sur nos produits bio ?</div>
-        </div>
-        <div class="chat-footer">
-            <input type="text" id="user-input" placeholder="Votre question..." style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 20px; outline: none;">
-            <button onclick="sendMessage()" style="background: #D4A650; color: white; border: none; padding: 8px 12px; border-radius: 20px; cursor: pointer;">➤</button>
         </div>
     </div>
+</div>
 
-    <!-- SCRIPT CHATBOT -->
-    <script>
-        function toggleChat() {
-            var chat = document.getElementById("chat-window");
-            chat.style.display = (chat.style.display === "none" || chat.style.display === "") ? "flex" : "none";
+<!-- Categories Section -->
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h6 class="text-uppercase text-muted fw-bold ls-1 mb-2">Collections</h6>
+            <h2 class="fw-bold display-6" style="color: var(--primary-brown);">Nos Catégories</h2>
+        </div>
+        <a href="/Produits" class="btn btn-outline-dark rounded-pill px-4">Tout voir</a>
+    </div>
+
+    <div class="row">
+        @foreach (var cat in Model.Categories.Take(3)) // Display top 3 categories
+        {
+            <div class="col-md-4">
+                <div class="category-card" onclick="location.href='/Produits?categorieId=@cat.IdCategorie'">
+                    <img src="@(string.IsNullOrEmpty(cat.UrlImage) ? "/images/placeholder-category.jpg" : cat.UrlImage)" alt="@cat.Nom">
+                    <div class="category-overlay">
+                        <h3 class="m-0">@cat.Nom</h3>
+                    </div>
+                </div>
+            </div>
         }
+    </div>
+</div>
 
-        async function sendMessage() {
-            var input = document.getElementById("user-input");
-            var message = input.value;
-            if (!message.trim()) return;
+<!-- Featured Products Section -->
+<div class="container mb-5">
+    <div class="text-center mb-5">
+        <h6 class="text-uppercase text-muted fw-bold ls-1 mb-2">Sélection du moment</h6>
+        <h2 class="fw-bold display-6" style="color: var(--primary-brown);">Produits Populaires</h2>
+        <div class="mx-auto mt-3" style="width: 60px; height: 3px; background-color: var(--primary-gold);"></div>
+    </div>
 
-            var chatMessages = document.getElementById("chat-messages");
-            chatMessages.innerHTML += `<div class="msg msg-user">${message}</div>`;
-            input.value = "";
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            var loadingId = "load-" + Date.now();
-            chatMessages.innerHTML += `<div id="${loadingId}" class="msg msg-bot">...</div>`;
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-
-            try {
-                const response = await fetch('/ChatBot/Ask', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: message })
-                });
-                const data = await response.json();
-                document.getElementById(loadingId).remove();
-                chatMessages.innerHTML += `<div class="msg msg-bot">${data.reply}</div>`;
-            } catch (error) {
-                document.getElementById(loadingId).innerText = "Erreur.";
-            }
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+    <div class="row g-4">
+        @foreach (var prod in Model.ProduitsMisEnAvant.Take(4))
+        {
+            <div class="col-md-3">
+                <div class="product-card h-100">
+                    <div class="product-img-wrapper">
+                        @if(prod.EstMisEnAvant) { <span class="badge-new">Populaire</span> }
+                        <img src="@(prod.Images?.FirstOrDefault()?.UrlImage ?? "/images/placeholder.jpg")" alt="@prod.Nom">
+                    </div>
+                    <div class="card-body p-3">
+                        <h6 class="text-muted small text-uppercase mb-1">@prod.Categorie?.Nom</h6>
+                        <h5 class="card-title fw-bold">@prod.Nom</h5>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="fs-5 fw-bold text-dark">@prod.PrixBase.ToString("N2") MAD</span>
+                            <a href="/Produits/Details/@prod.IdProduit" class="btn btn-sm btn-outline-primary rounded-circle" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         }
+    </div>
+</div>
 
-        document.getElementById("user-input").addEventListener("keypress", function(e) {
-            if (e.key === "Enter") sendMessage();
-        });
-    </script>
-</body>
-</html>
+<!-- Newsletter -->
+<div class="container mb-5">
+    <div class="bg-light rounded-4 p-5 text-center position-relative overflow-hidden">
+        <div class="position-relative z-index-1">
+            <h2 class="fw-bold mb-3">Restez informé</h2>
+            <p class="text-muted mb-4 mx-auto" style="max-width: 500px;">Inscrivez-vous à notre newsletter pour recevoir nos dernières offres et conseils bien-être.</p>
+            <div class="input-group mx-auto" style="max-width: 400px;">
+                <input type="email" class="form-control rounded-pill-start border-0 py-3 ps-4" placeholder="Votre adresse email">
+                <button class="btn btn-primary rounded-pill-end px-4" type="button">S'inscrire</button>
+            </div>
+        </div>
+        <!-- Decorative circles -->
+        <div class="position-absolute top-0 start-0 translate-middle rounded-circle bg-white opacity-50" style="width: 200px; height: 200px;"></div>
+        <div class="position-absolute bottom-0 end-0 translate-middle rounded-circle bg-warning opacity-10" style="width: 300px; height: 300px;"></div>
+    </div>
+</div>

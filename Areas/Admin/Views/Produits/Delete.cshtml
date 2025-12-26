@@ -1,0 +1,32 @@
+@model ECommerceApp.Models.Produit
+
+@{
+    ViewData["Title"] = "Supprimer le produit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="m-0"><i class="fas fa-exclamation-triangle me-2"></i>Confirmation de suppression</h5>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <h3 class="text-danger mb-4">Êtes-vous sûr ?</h3>
+                    <p class="lead">Vous êtes sur le point de supprimer le produit :</p>
+                    <h4 class="fw-bold">@Model.Nom</h4>
+                    <p class="text-muted">Cette action est irréversible.</p>
+                    
+                    <form asp-action="Delete" class="mt-4">
+                        <input type="hidden" asp-for="IdProduit" />
+                        <a asp-action="Index" class="btn btn-secondary me-2">Annuler</a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i> Supprimer définitivement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

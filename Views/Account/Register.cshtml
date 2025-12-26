@@ -1,303 +1,91 @@
-﻿@model RegisterViewModel
+﻿@model ECommerceApp.ViewModels.RegisterViewModel
 @{
-    ViewData["Title"] = "Créer un compte";
+    ViewData["Title"] = "Inscription";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"]</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-amber: #D4A650;
-            --secondary-green: #8B9B6E;
-            --accent-gold: #B8860B;
-            --light-cream: #F5F1E8;
-            --dark-brown: #5C4A33;
-            --warm-white: #FFF8E7;
-        }
-
-        body {
-            background: linear-gradient(135deg, var(--primary-amber) 0%, var(--secondary-green) 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 20px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        .register-container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
-            overflow: hidden;
-            max-width: 1000px;
-            width: 100%;
-            display: flex;
-        }
-
-        .register-left {
-            flex: 1;
-            background: linear-gradient(135deg, rgba(212, 166, 80, 0.9), rgba(139, 155, 110, 0.9)), url('/images/hero-oils.jpg');
-            background-size: cover;
-            background-position: center;
-            padding: 60px 40px;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-            .register-left h1 {
-                font-size: 2.5rem;
-                font-weight: 700;
-                margin-bottom: 20px;
-            }
-
-            .register-left p {
-                font-size: 1.1rem;
-                line-height: 1.6;
-            }
-
-        .register-right {
-            flex: 1.2;
-            padding: 60px 40px;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .form-title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--dark-brown);
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        .form-label {
-            font-weight: 600;
-            color: var(--dark-brown);
-            margin-bottom: 8px;
-        }
-
-        .form-control {
-            border: 2px solid var(--light-cream);
-            border-radius: 10px;
-            padding: 12px 15px;
-            font-size: 1rem;
-            transition: all 0.3s;
-        }
-
-            .form-control:focus {
-                border-color: var(--primary-amber);
-                box-shadow: 0 0 10px rgba(212, 166, 80, 0.2);
-            }
-
-        .input-group-text {
-            background-color: var(--light-cream);
-            border: 2px solid var(--light-cream);
-            border-right: none;
-            color: var(--secondary-green);
-        }
-
-        .input-group .form-control {
-            border-left: none;
-        }
-
-        .btn-register {
-            width: 100%;
-            background-color: var(--accent-gold);
-            color: white;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-top: 20px;
-            transition: all 0.3s;
-        }
-
-            .btn-register:hover {
-                background-color: var(--primary-amber);
-                transform: translateY(-2px);
-                box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            }
-
-        .login-link {
-            text-align: center;
-            margin-top: 20px;
-            color: var(--dark-brown);
-        }
-
-            .login-link a {
-                color: var(--primary-amber);
-                font-weight: 600;
-                text-decoration: none;
-            }
-
-                .login-link a:hover {
-                    color: var(--accent-gold);
-                }
-
-        .back-home {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-            z-index: 1000;
-        }
-
-            .back-home:hover {
-                color: var(--light-cream);
-            }
-
-        .alert {
-            border-radius: 10px;
-            padding: 12px 15px;
-        }
-
-        @@media (max-width: 768px) {
-            .register-container {
-                flex-direction: column;
-            }
-
-            .register-left {
-                padding: 40px 30px;
-            }
-
-            .register-right {
-                padding: 40px 30px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
-
-    <div class="register-container">
-        <div class="register-left">
-            <h1><i class="fas fa-leaf"></i> Rejoignez-nous!</h1>
-            <p>Créez votre compte et profitez de tous les avantages de NatureBoutique.</p>
-            <div class="mt-4">
-                <i class="fas fa-check-circle me-2"></i> Accès à tous nos produits<br>
-                <i class="fas fa-check-circle me-2 mt-2"></i> Suivi de vos commandes<br>
-                <i class="fas fa-check-circle me-2 mt-2"></i> Offres exclusives<br>
-                <i class="fas fa-check-circle me-2 mt-2"></i> Programme de fidélité
+<div class="d-flex align-items-center justify-content-center min-vh-100 p-4" 
+     style="background: linear-gradient(135deg, rgba(92, 74, 51, 0.05) 0%, rgba(126, 159, 112, 0.1) 100%);">
+    
+    <div class="card shadow-lg border-0 overflow-hidden w-100" style="max-width: 1000px; border-radius: 20px;">
+        <div class="row g-0 flex-row-reverse">
+            <!-- Right Side: Image/Brand (Order reversed visually) -->
+            <div class="col-lg-6 d-none d-lg-flex flex-column align-items-center justify-content-center text-white p-5"
+                 style="background: linear-gradient(135deg, rgba(126, 159, 112, 0.9), rgba(92, 74, 51, 0.8)), url('/images/signup-bg.jpg') center/cover;">
+                <h1 class="display-4 fw-bold mb-3">Rejoignez-nous</h1>
+                <p class="lead text-center mb-4">Créez votre compte pour profiter d'offres exclusives et suivre vos commandes facilement.</p>
+                <div class="d-flex flex-column align-items-start gap-3">
+                     <div class="d-flex align-items-center">
+                        <div class="bg-white rounded-circle p-2 text-success me-3"><i class="fas fa-gift"></i></div>
+                        <span>Offres de bienvenue</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white rounded-circle p-2 text-success me-3"><i class="fas fa-truck"></i></div>
+                        <span>Suivi de commande détaillé</span>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <div class="register-right">
-            <h2 class="form-title">Créer un compte</h2>
-
-            @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
-            {
-                <div class="alert alert-danger">
-                    <i class="fas fa-exclamation-circle"></i> @ViewBag.ErrorMessage
+            <!-- Left Side: Form -->
+            <div class="col-lg-6 bg-white p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold" style="color: var(--primary-brown);">Inscription</h2>
+                    <p class="text-muted">Remplissez le formulaire ci-dessous.</p>
+                    <a href="/" class="btn btn-outline-secondary btn-sm rounded-pill">
+                        <i class="fas fa-arrow-left me-1"></i> Retour à l'accueil
+                    </a>
                 </div>
-            }
 
-            <form asp-action="Register" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="Nom" class="form-label">
-                            <i class="fas fa-user"></i> Nom
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            <input asp-for="Nom" class="form-control" placeholder="Votre nom" />
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input asp-for="Prenom" class="form-control" placeholder="Prénom" style="border-radius: 10px;" />
+                                <label asp-for="Prenom">Prénom</label>
+                                <span asp-validation-for="Prenom" class="text-danger small"></span>
+                            </div>
                         </div>
-                        <span asp-validation-for="Nom" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="Prenom" class="form-label">
-                            <i class="fas fa-user"></i> Prénom
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            <input asp-for="Prenom" class="form-control" placeholder="Votre prénom" />
+                        <div class="col-md-6">
+                             <div class="form-floating">
+                                <input asp-for="Nom" class="form-control" placeholder="Nom" style="border-radius: 10px;" />
+                                <label asp-for="Nom">Nom</label>
+                                <span asp-validation-for="Nom" class="text-danger small"></span>
+                            </div>
                         </div>
-                        <span asp-validation-for="Prenom" class="text-danger"></span>
                     </div>
-                </div>
 
-                <div class="mb-3">
-                    <label asp-for="Email" class="form-label">
-                        <i class="fas fa-envelope"></i> Adresse Email
-                    </label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-at"></i></span>
-                        <input asp-for="Email" class="form-control" placeholder="exemple@email.com" />
+                    <div class="form-floating mb-3">
+                        <input asp-for="Email" class="form-control" placeholder="nom@exemple.com" style="border-radius: 10px;" />
+                        <label asp-for="Email">Adresse Email</label>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
 
-                <div class="mb-3">
-                    <label asp-for="Telephone" class="form-label">
-                        <i class="fas fa-phone"></i> Téléphone
-                    </label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
-                        <input asp-for="Telephone" class="form-control" placeholder="06 00 00 00 00" />
+                    <div class="form-floating mb-3">
+                        <input asp-for="MotDePasse" type="password" class="form-control" placeholder="Mot de passe" style="border-radius: 10px;" />
+                        <label asp-for="MotDePasse">Mot de Passe</label>
+                        <span asp-validation-for="MotDePasse" class="text-danger small"></span>
                     </div>
-                    <span asp-validation-for="Telephone" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="MotDePasse" class="form-label">
-                        <i class="fas fa-lock"></i> Mot de Passe
-                    </label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-key"></i></span>
-                        <input asp-for="MotDePasse" type="password" class="form-control" placeholder="••••••••" />
+                    
+                    <div class="form-floating mb-4">
+                        <input asp-for="ConfirmationMotDePasse" type="password" class="form-control" placeholder="Confirmation" style="border-radius: 10px;" />
+                        <label asp-for="ConfirmationMotDePasse">Confirmer le mot de passe</label>
+                        <span asp-validation-for="ConfirmationMotDePasse" class="text-danger small"></span>
                     </div>
-                    <small class="text-muted">Minimum 6 caractères</small>
-                    <span asp-validation-for="MotDePasse" class="text-danger d-block"></span>
-                </div>
 
-                <div class="mb-3">
-                    <label asp-for="ConfirmMotDePasse" class="form-label">
-                        <i class="fas fa-lock"></i> Confirmer le Mot de Passe
-                    </label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-key"></i></span>
-                        <input asp-for="ConfirmMotDePasse" type="password" class="form-control" placeholder="••••••••" />
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm fw-bold">
+                            Créer mon compte
+                        </button>
                     </div>
-                    <span asp-validation-for="ConfirmMotDePasse" class="text-danger"></span>
-                </div>
 
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="acceptTerms" required>
-                    <label class="form-check-label" for="acceptTerms">
-                        J'accepte les <a href="/CGV" target="_blank" style="color: var(--primary-amber);">conditions générales</a> et la <a href="/Privacy" target="_blank" style="color: var(--primary-amber);">politique de confidentialité</a>
-                    </label>
-                </div>
-
-                <button type="submit" class="btn-register">
-                    <i class="fas fa-user-plus"></i> Créer mon compte
-                </button>
-            </form>
-
-            <div class="login-link">
-                Vous avez déjà un compte?
-                <a href="/Account/Login">Se connecter</a>
+                    <div class="text-center">
+                        <p class="text-muted small mb-0">Vous avez déjà un compte?</p>
+                        <a href="/Account/Login" class="fw-bold" style="color: var(--nature-green);">Se connecter</a>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation/1.19.5/jquery.validate.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
-</body>
-</html>
+</div>

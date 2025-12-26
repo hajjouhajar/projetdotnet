@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NatureMarket</title>
+    <!-- Fonts: Standardize on Outfit and Playfair -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Global Theme Variables */
+            --nature-green: #7E9F70;
+            --primary-brown: #5C4A33;
+            --primary-gold: #D4A650;
+            --bg-cream: #F9F7F2;
+            --text-dark: #2C241B;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden; /* Prevent scrolling on auth pages if possible */
+        }
+        
+        /* Typography overrides */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Bootstrap Overrides */
+        .btn-primary {
+            background-color: var(--nature-green);
+            border-color: var(--nature-green);
+        }
+        .btn-primary:hover {
+            background-color: #6c8a5f;
+            border-color: #6c8a5f;
+        }
+        .form-control:focus {
+            border-color: var(--nature-green);
+            box-shadow: 0 0 0 0.25rem rgba(126, 159, 112, 0.25);
+        }
+        a { color: var(--nature-green); }
+        a:hover { color: var(--primary-gold); }
+    </style>
+</head>
+<body>
+    @RenderBody()
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

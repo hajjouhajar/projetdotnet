@@ -32,7 +32,7 @@ namespace ECommerceApp.ViewModels
         [Required(ErrorMessage = "La confirmation est requise")]
         [Compare("MotDePasse", ErrorMessage = "Les mots de passe ne correspondent pas")]
         [DataType(DataType.Password)]
-        public string ConfirmMotDePasse { get; set; }
+        public string ConfirmationMotDePasse { get; set; }
     }
 
     public class LoginViewModel

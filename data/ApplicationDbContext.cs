@@ -24,6 +24,8 @@ namespace ECommerceApp.Data
         public DbSet<Panier> Paniers { get; set; }
         public DbSet<ArticlePanier> ArticlesPanier { get; set; }
 
+
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

@@ -46,8 +46,8 @@ namespace ECommerceApp.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Create()
         {
+            // Charger toutes les catégories pour permettre de choisir n'importe quelle catégorie existante comme parent
             ViewBag.Categories = await _context.Categories
-                .Where(c => c.IdCategorieParent == null)
                 .OrderBy(c => c.Nom)
                 .ToListAsync();
 
@@ -57,46 +57,70 @@ namespace ECommerceApp.Areas.Admin.Controllers
         // POST: Admin/Categories/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Categorie model, IFormFile imageFile)
+        public async Task<IActionResult> Create(string Nom, string Description, int? IdCategorieParent, IFormFile imageFile)
         {
-            // Retirer les propriétés de navigation de la validation
-            ModelState.Remove("CategorieParent");
-            ModelState.Remove("SousCategories");
-            ModelState.Remove("Produits");
-            ModelState.Remove("UrlImage");
-
-            _logger.LogInformation("=== CREATE CATEGORIE DEBUG ===");
-            _logger.LogInformation($"Nom: {model.Nom}");
-            _logger.LogInformation($"Description: {model.Description}");
-            _logger.LogInformation($"IdCategorieParent: {model.IdCategorieParent}");
+            // Defensive: log received form keys
+            _logger.LogInformation("=== CREATE CATEGORIE POST ===");
+            _logger.LogInformation($"Form Nom: {Nom}");
+            _logger.LogInformation($"Form Description: {Description}");
+            _logger.LogInformation($"Form IdCategorieParent: {IdCategorieParent}");
             _logger.LogInformation($"Image: {imageFile?.FileName ?? "Aucune"}");
-            _logger.LogInformation($"ModelState valide: {ModelState.IsValid}");
+
+            // Validate required fields manually since we're using primitive parameters
+            if (string.IsNullOrWhiteSpace(Nom))
+            {
+                ModelState.AddModelError("Nom", "Le champ Nom est requis.");
+            }
 
             if (!ModelState.IsValid)
             {
-                _logger.LogWarning("ModelState invalide:");
-                foreach (var key in ModelState.Keys)
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
+                var errorMsg = string.Join(", ", errors);
+                TempData["ErrorMessage"] = "Validation: " + errorMsg;
+
+                try
                 {
-                    var state = ModelState[key];
-                    if (state.Errors.Any())
+                    System.IO.File.AppendAllText("debug_log.txt", DateTime.Now + " - Validation Error: " + errorMsg + Environment.NewLine);
+                    foreach (var key in ModelState.Keys)
                     {
-                        foreach (var error in state.Errors)
+                        var errs = ModelState[key].Errors;
+                        foreach (var err in errs)
                         {
-                            _logger.LogWarning($"[{key}]: {error.ErrorMessage}");
+                            System.IO.File.AppendAllText("debug_log.txt", $"Key: {key}, Error: {err.ErrorMessage}" + Environment.NewLine);
+                        }
+                    }
+
+                    if (Request.HasFormContentType)
+                    {
+                        foreach (var kv in Request.Form)
+                        {
+                            System.IO.File.AppendAllText("debug_log.txt", $"Form Key: {kv.Key}, Value: {kv.Value}" + Environment.NewLine);
                         }
                     }
                 }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Impossible d'écrire le fichier debug_log.txt");
+                }
 
                 ViewBag.Categories = await _context.Categories
-                    .Where(c => c.IdCategorieParent == null)
                     .OrderBy(c => c.Nom)
                     .ToListAsync();
-                return View(model);
+
+                // Recreate a Categorie model to preserve entered values in the view
+                var vm = new Categorie
+                {
+                    Nom = Nom ?? string.Empty,
+                    Description = Description ?? string.Empty,
+                    IdCategorieParent = IdCategorieParent
+                };
+
+                return View(vm);
             }
 
             string urlImage = string.Empty;
 
-            // Gestion de l'upload d'image
+            // Gestion de l'upload d'image (même logique que avant)
             if (imageFile != null && imageFile.Length > 0)
             {
                 try
@@ -108,10 +132,10 @@ namespace ECommerceApp.Areas.Admin.Controllers
                     {
                         TempData["ErrorMessage"] = "Format d'image non supporté. Utilisez JPG, PNG, GIF ou WebP.";
                         ViewBag.Categories = await _context.Categories
-                            .Where(c => c.IdCategorieParent == null)
                             .OrderBy(c => c.Nom)
                             .ToListAsync();
-                        return View(model);
+                        var vmErr = new Categorie { Nom = Nom ?? string.Empty, Description = Description ?? string.Empty, IdCategorieParent = IdCategorieParent };
+                        return View(vmErr);
                     }
 
                     var uploadsDir = Path.Combine(_env.WebRootPath, "images", "categories");
@@ -133,20 +157,19 @@ namespace ECommerceApp.Areas.Admin.Controllers
                     _logger.LogError(ex, "Erreur lors de l'upload de l'image");
                     TempData["ErrorMessage"] = "Erreur lors de l'upload de l'image.";
                     ViewBag.Categories = await _context.Categories
-                        .Where(c => c.IdCategorieParent == null)
                         .OrderBy(c => c.Nom)
                         .ToListAsync();
-                    return View(model);
+                    var vmErr = new Categorie { Nom = Nom ?? string.Empty, Description = Description ?? string.Empty, IdCategorieParent = IdCategorieParent };
+                    return View(vmErr);
                 }
             }
 
-            // Créer la catégorie avec les valeurs nettoyées
             var categorie = new Categorie
             {
-                Nom = model.Nom.Trim(),
-                Description = model.Description?.Trim() ?? string.Empty,
+                Nom = Nom.Trim(),
+                Description = Description?.Trim() ?? string.Empty,
                 UrlImage = urlImage,
-                IdCategorieParent = model.IdCategorieParent == 0 ? null : model.IdCategorieParent
+                IdCategorieParent = IdCategorieParent == 0 ? null : IdCategorieParent
             };
 
             try
@@ -176,10 +199,9 @@ namespace ECommerceApp.Areas.Admin.Controllers
             }
 
             ViewBag.Categories = await _context.Categories
-                .Where(c => c.IdCategorieParent == null)
                 .OrderBy(c => c.Nom)
                 .ToListAsync();
-            return View(model);
+            return View(new Categorie { Nom = Nom ?? string.Empty, Description = Description ?? string.Empty, IdCategorieParent = IdCategorieParent });
         }
 
         // GET: Admin/Categories/Edit/5
