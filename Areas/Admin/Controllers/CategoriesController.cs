@@ -59,7 +59,7 @@ namespace ECommerceApp.Areas.Admin.Controllers
         // POST: Admin/Categories/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Categorie model, IFormFile imageFile)
+        public async Task<IActionResult> Create(Categorie categorie, IFormFile imageFile)
         {
             // Remove navigation properties from validation
             ModelState.Remove("CategorieParent");
@@ -68,9 +68,9 @@ namespace ECommerceApp.Areas.Admin.Controllers
             ModelState.Remove("UrlImage");
 
             // Normalize IdCategorieParent
-            if (model.IdCategorieParent == 0)
+            if (categorie.IdCategorieParent == 0)
             {
-                model.IdCategorieParent = null; 
+                categorie.IdCategorieParent = null; 
             }
 
             if (ModelState.IsValid)
@@ -88,24 +88,26 @@ namespace ECommerceApp.Areas.Admin.Controllers
                     {
                         await imageFile.CopyToAsync(fileStream);
                     }
-                    model.UrlImage = "/images/categories/" + fileName;
+                    categorie.UrlImage = "/images/categories/" + fileName;
                 }
                 else
                 {
-                     // Ensure UrlImage is not null if your logic requires it, based on SQL Schema it is NVARCHAR(MAX)
-                     // If you want default empty string:
-                     if (model.UrlImage == null) model.UrlImage = "";
+                    // If no image is uploaded, use a default placeholder to ensure display consistency
+                    if (string.IsNullOrEmpty(categorie.UrlImage))
+                    {
+                        categorie.UrlImage = "/images/default-category.jpg";
+                    }
                 }
 
-                _context.Add(model);
+                _context.Add(categorie);
                 await _context.SaveChangesAsync();
                 TempData["SuccessMessage"] = "La catégorie a été créée avec succès.";
                 return RedirectToAction(nameof(Index));
             }
 
             // If we got here, something failed, redisplay form
-            await PopulateParentCategoriesDropDownList(model.IdCategorieParent);
-            return View(model);
+            await PopulateParentCategoriesDropDownList(categorie.IdCategorieParent);
+            return View(categorie);
         }
 
         // GET: Admin/Categories/Edit/5
@@ -123,22 +125,28 @@ namespace ECommerceApp.Areas.Admin.Controllers
         // POST: Admin/Categories/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Categorie model, IFormFile imageFile)
+        public async Task<IActionResult> Edit(int id, Categorie categorie, IFormFile imageFile)
         {
-            if (id != model.IdCategorie) return NotFound();
+            if (id != categorie.IdCategorie && categorie.IdCategorie != 0)
+            {
+                id = categorie.IdCategorie;
+            }
+            
+            if (id == 0) return NotFound();
+            categorie.IdCategorie = id;
 
             ModelState.Remove("CategorieParent");
             ModelState.Remove("SousCategories");
             ModelState.Remove("Produits");
-            ModelState.Remove("UrlImage"); // Don't validate UrlImage as we handle it manually or keep existing
+            ModelState.Remove("UrlImage");
 
-            if (model.IdCategorieParent == 0)
+            if (categorie.IdCategorieParent == 0)
             {
-                model.IdCategorieParent = null;
+                categorie.IdCategorieParent = null;
             }
 
             // Prevent self-reference
-            if (model.IdCategorieParent == id)
+            if (categorie.IdCategorieParent == id)
             {
                  ModelState.AddModelError("IdCategorieParent", "Une catégorie ne peut pas être son propre parent.");
             }
@@ -162,27 +170,31 @@ namespace ECommerceApp.Areas.Admin.Controllers
                          {
                              await imageFile.CopyToAsync(fileStream);
                          }
-                         model.UrlImage = "/images/categories/" + fileName;
+                         categorie.UrlImage = "/images/categories/" + fileName;
                     }
                     else
                     {
-                        // Keep old image
-                        model.UrlImage = existingCategory?.UrlImage ?? "";
+                        // Keep old image or set default if none exists
+                        categorie.UrlImage = existingCategory?.UrlImage;
+                        if (string.IsNullOrEmpty(categorie.UrlImage))
+                        {
+                            categorie.UrlImage = "/images/default-category.jpg";
+                        }
                     }
 
-                    _context.Update(model);
+                    _context.Update(categorie);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!CategorieExists(model.IdCategorie)) return NotFound();
+                    if (!CategorieExists(categorie.IdCategorie)) return NotFound();
                     else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
 
-            await PopulateParentCategoriesDropDownList(model.IdCategorieParent, excludeId: model.IdCategorie);
-            return View(model);
+            await PopulateParentCategoriesDropDownList(categorie.IdCategorieParent, excludeId: categorie.IdCategorie);
+            return View(categorie);
         }
 
         // GET: Admin/Categories/Delete/5
@@ -202,8 +214,9 @@ namespace ECommerceApp.Areas.Admin.Controllers
         // POST: Admin/Categories/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int IdCategorie)
         {
+            var id = IdCategorie;
             var categorie = await _context.Categories
                 .Include(c => c.SousCategories)
                 .Include(c => c.Produits)

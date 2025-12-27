@@ -1,10 +1,10 @@
-@model List<ECommerceApp.Models.Commande>
+ï»¿@model List<ECommerceApp.Models.Commande>
 @{
     ViewData["Title"] = "Gestion des Commandes";
 }
 
 <div class="container-fluid mt-4">
-    <!-- En-tête avec filtres -->
+    <!-- En-tÃªte avec filtres -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2><i class="bi bi-box-seam"></i> Gestion des Commandes</h2>
         <div>
@@ -15,10 +15,10 @@
                 <i class="bi bi-clock"></i> En attente
             </a>
             <a href="/Admin/Commandes?statut=Validee" class="btn btn-outline-success me-2">
-                <i class="bi bi-check-circle"></i> Validées
+                <i class="bi bi-check-circle"></i> ValidÃ©es
             </a>
             <a href="/Admin/Commandes?statut=Expediee" class="btn btn-outline-info">
-                <i class="bi bi-truck"></i> Expédiées
+                <i class="bi bi-truck"></i> ExpÃ©diÃ©es
             </a>
         </div>
     </div>
@@ -28,7 +28,7 @@
         <div class="card-body">
             <form method="get" class="row g-3">
                 <div class="col-md-4">
-                    <input type="text" class="form-control" name="search" placeholder="Rechercher (N°, client, email...)" value="@ViewBag.Search">
+                    <input type="text" class="form-control" name="search" placeholder="Rechercher (NÂ°, client, email...)" value="@ViewBag.Search">
                 </div>
                 <div class="col-md-3">
                     <select class="form-select" name="statut">
@@ -60,7 +60,7 @@
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
                             <tr>
-                                <th>N° Commande</th>
+                                <th>NÂ° Commande</th>
                                 <th>Date</th>
                                 <th>Client</th>
                                 <th>Montant</th>
@@ -110,19 +110,18 @@
                                         }
                                         else
                                         {
-                                            <small class="text-muted">Non assigné</small>
+                                            <small class="text-muted">Non assignÃ©</small>
                                         }
                                     </td>
                                     <td class="text-center">
-                                        <!-- Bouton Détails: add explicit href fallback using Url.Action to ensure link works even if tag helpers are not processed -->
+                                        <!-- Bouton DÃ©tails: add explicit href fallback using Url.Action to ensure link works even if tag helpers are not processed -->
                                         <a asp-area="Admin"
                                            asp-controller="Commandes"
                                            asp-action="Details"
                                            asp-route-id="@commande.IdCommande"
-                                           href="@Url.Action("Details", "Commandes", new { area = "Admin", id = commande.IdCommande })"
                                            class="btn btn-sm btn-primary me-1"
-                                           title="Voir les détails">
-                                            <i class="bi bi-eye"></i> Détails
+                                           title="Voir les dÃ©tails">
+                                            <i class="bi bi-eye"></i> DÃ©tails
                                         </a>
                                     </td>
                                 </tr>
@@ -150,7 +149,7 @@
             {
                 <div class="text-center py-5">
                     <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
-                    <p class="text-muted mt-3">Aucune commande trouvée</p>
+                    <p class="text-muted mt-3">Aucune commande trouvÃ©e</p>
                 </div>
             }
         </div>

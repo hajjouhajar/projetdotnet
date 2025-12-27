@@ -94,7 +94,7 @@
             {
                 <div class="col-md-4 col-sm-6">
                     <div class="category-card" onclick="window.location.href='/Produits/Categorie/@categorie.IdCategorie'">
-                        <img src="@(categorie.UrlImage ?? "/images/default-category.jpg")" alt="@categorie.Nom" class="category-image">
+                        <img src="@(string.IsNullOrEmpty(categorie.UrlImage) ? "/images/default-category.jpg" : categorie.UrlImage)" alt="@categorie.Nom" class="category-image">
                         <div class="category-content">
                             <h3>@categorie.Nom</h3>
                             <p>@categorie.Description</p>

@@ -22,7 +22,7 @@
                     <h5 class="mb-0 fw-bold"><i class="fas fa-info-circle me-2"></i>Informations de la catégorie</h5>
                 </div>
                 <div class="card-body p-4">
-                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <form asp-action="Edit" asp-route-id="@Model.IdCategorie" method="post" enctype="multipart/form-data">
                         @Html.AntiForgeryToken()
                         <input type="hidden" asp-for="IdCategorie" />
 
@@ -45,7 +45,7 @@
                         <div class="row mb-4">
                             <div class="col-md-12">
                                 <label asp-for="Nom" class="form-label fw-bold"><i class="fas fa-tag me-1"></i> Nom de la catégorie</label>
-                                <input asp-for="Nom" class="form-control form-control-lg" />
+                                <input asp-for="Nom" name="Nom" class="form-control form-control-lg" />
                                 <span asp-validation-for="Nom" class="text-danger small"></span>
                             </div>
                         </div>
