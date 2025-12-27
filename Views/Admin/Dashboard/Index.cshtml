@@ -1,59 +1,66 @@
-@model DashboardViewModel
+﻿@model DashboardViewModel
 @{
     ViewData["Title"] = "Tableau de Bord Administrateur";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="container-fluid my-4">
-    <h2>?? Tableau de bord administrateur</h2>
+<!-- ON RETIRE container-fluid pour éviter le double centrage -->
+<div class="p-4">
+    <h2 class="mb-4">📊 Tableau de bord administrateur</h2>
 
-    <div class="row my-4">
+    <div class="row g-4 mb-4">
         <div class="col-md-3">
-            <div class="card text-white bg-primary">
+            <div class="card text-white bg-primary h-100 shadow-sm">
                 <div class="card-body">
-                    <h5>?? Ventes totales</h5>
-                    <h3>@Model.TotalVentes.ToString("C")</h3>
+                    <h6 class="card-title text-white-50">Ventes totales</h6>
+                    <h3 class="card-text">@Model.TotalVentes.ToString("C")</h3>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-white bg-success">
+            <div class="card text-white bg-success h-100 shadow-sm">
                 <div class="card-body">
-                    <h5>?? Ventes du mois</h5>
-                    <h3>@Model.VentesMoisCourant.ToString("C")</h3>
+                    <h6 class="card-title text-white-50">Ventes du mois</h6>
+                    <h3 class="card-text">@Model.VentesMoisCourant.ToString("C")</h3>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-white bg-warning">
+            <div class="card text-white bg-warning h-100 shadow-sm">
                 <div class="card-body">
-                    <h5>?? Commandes en attente</h5>
-                    <h3>@Model.CommandesEnAttente</h3>
+                    <h6 class="card-title text-white-50">Commandes en attente</h6>
+                    <h3 class="card-text">@Model.CommandesEnAttente</h3>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-white bg-info">
+            <div class="card text-white bg-info h-100 shadow-sm">
                 <div class="card-body">
-                    <h5>?? Clients</h5>
-                    <h3>@Model.NombreClients</h3>
+                    <h6 class="card-title text-white-50">Clients</h6>
+                    <h3 class="card-text">@Model.NombreClients</h3>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row">
+    <div class="row g-4">
         <div class="col-md-8">
-            <div class="card">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Évolution des ventes</h5>
+                </div>
                 <div class="card-body">
-                    <canvas id="ventesChart"></canvas>
+                    <canvas id="ventesChart" height="100"></canvas>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Statut des commandes</h5>
+                </div>
                 <div class="card-body">
-                    <canvas id="statutsChart"></canvas>
+                    <canvas id="statutsChart" height="200"></canvas>
                 </div>
             </div>
         </div>
@@ -63,8 +70,8 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        // Vos scripts de graphiques...
         const ventesData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.VentesParJour ?? new List<ECommerceApp.ViewModels.VenteParJourViewModel>()));
         const statutsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatistiquesParStatut ?? new List<ECommerceApp.ViewModels.StatutCommandeViewModel>()));
-        // Add chart rendering here if needed
     </script>
 }

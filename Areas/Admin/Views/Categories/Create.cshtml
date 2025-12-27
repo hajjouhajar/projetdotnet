@@ -1,74 +1,104 @@
 @model ECommerceApp.Models.Categorie
 
 @{
-    ViewData["Title"] = "Ajouter une catégorie";
+    ViewData["Title"] = "Nouvelle Catégorie";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
+@* Custom styles to ensure validation errors are visible on the custom background *@
+<style>
+    .validation-summary-errors {
+        color: #dc3545;
+        font-weight: 500;
+        padding: 10px;
+    }
+    .validation-summary-errors ul {
+        list-style-type: none;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+</style>
 
 <div class="container-fluid py-4">
     <div class="row justify-content-center">
         <div class="col-lg-8">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3 text-gray-800"><i class="fas fa-plus-circle me-2 text-primary"></i>Nouvelle Catégorie</h1>
-                <a asp-action="Index" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Retour à la liste
+                <h2 class="text-dark fw-bold mb-0">
+                    <i class="fas fa-plus-circle text-success me-2"></i>Nouvelle Catégorie
+                </h2>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i>Retour à la liste
                 </a>
             </div>
 
-            @if (TempData["ErrorMessage"] != null)
-            {
-                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-
-            <div class="card shadow-lg border-0 rounded-lg">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="m-0 font-weight-bold">Informations de la catégorie</h5>
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-success text-white py-3 rounded-top-4" style="--bs-bg-opacity: .7;">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-info-circle me-2"></i>Informations de la catégorie</h5>
                 </div>
                 <div class="card-body p-4">
-                    <form asp-area="Admin" asp-controller="Categories" asp-action="Create" method="post" enctype="multipart/form-data">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
                         @Html.AntiForgeryToken()
-                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        
+                        @* Validation Summary handles global and field errors cleanly *@
+                        @* Manual Error Rendering to guarantee visibility *@
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i> Erreurs de validation :</h5>
+                                <ul class="mb-0 ps-3">
+                                    @foreach (var modelState in ViewData.ModelState.Values)
+                                    {
+                                        foreach (var error in modelState.Errors)
+                                        {
+                                            <li class="text-danger fw-bold">@error.ErrorMessage</li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        }
 
-                        <div class="row mb-3">
+                        <div class="row mb-4">
                             <div class="col-md-12">
-                                <div class="form-floating mb-3">
-                                    <input asp-for="Nom" class="form-control" placeholder="Entrez le nom de la catégorie" />
-                                    <label asp-for="Nom"><i class="fas fa-tag me-1"></i> Nom de la catégorie</label>
-                                    <span asp-validation-for="Nom" class="text-danger small"></span>
-                                </div>
+                                <label asp-for="Nom" class="form-label fw-bold"><i class="fas fa-tag me-1"></i> Nom de la catégorie <span class="text-danger">*</span></label>
+                                <input asp-for="Nom" class="form-control form-control-lg" placeholder="Entrez le nom de la catégorie ici (Obligatoire)" />
+                                <span asp-validation-for="Nom" class="text-danger fw-bold small"></span>
                             </div>
                         </div>
 
-                        <div class="row mb-3">
+                        <div class="row mb-4">
                             <div class="col-md-12">
-                                <div class="form-floating">
-                                    <textarea asp-for="Description" class="form-control" placeholder="Description de la catégorie" style="height: 100px"></textarea>
-                                    <label asp-for="Description"><i class="fas fa-align-left me-1"></i> Description</label>
-                                    <span asp-validation-for="Description" class="text-danger small"></span>
-                                </div>
+                                <label asp-for="Description" class="form-label fw-bold"><i class="fas fa-align-left me-1"></i> Description</label>
+                                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
                             </div>
                         </div>
 
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 <label asp-for="IdCategorieParent" class="form-label fw-bold"><i class="fas fa-sitemap me-1"></i> Catégorie Parente</label>
-                                <select asp-for="IdCategorieParent" class="form-select form-select-lg" asp-items="@(new SelectList(ViewBag.Categories, "IdCategorie", "Nom"))">
+                                <select asp-for="IdCategorieParent" class="form-select form-select-lg" asp-items="ViewBag.ParentCategoriesList">
                                     <option value="">-- Aucune (Catégorie principale) --</option>
                                 </select>
+                                @if (ViewBag.ParentCategoriesList != null && !((IEnumerable<SelectListItem>)ViewBag.ParentCategoriesList).Any())
+                                {
+                                    <div class="alert alert-info mt-2 small py-2">
+                                        <i class="fas fa-info-circle me-1"></i> Aucune autre catégorie n'existe pour l'instant. C'est normal pour la première création.
+                                    </div>
+                                }
                                 <div class="form-text">Si vide, cette catégorie sera au premier niveau.</div>
                             </div>
+                            
                             <div class="col-md-6">
-                                <label class="form-label fw-bold"><i class="fas fa-image me-1"></i> Image de couverture</label>
-                                <input type="file" name="imageFile" class="form-control form-control-lg" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                                <label class="form-label fw-bold"><i class="far fa-image me-1"></i> Image de couverture</label>
+                                <div class="input-group">
+                                    <input type="file" name="imageFile" class="form-control form-control-lg" accept="image/*" />
+                                </div>
                                 <div class="form-text">Formats: JPG, PNG, GIF, WebP (Max 5Mo)</div>
                             </div>
                         </div>
 
-                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                            <button type="submit" class="btn btn-success btn-lg px-5">
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <button type="submit" class="btn btn-success btn-lg px-5 rounded-pill shadow-sm">
                                 <i class="fas fa-save me-2"></i> Enregistrer
                             </button>
                         </div>

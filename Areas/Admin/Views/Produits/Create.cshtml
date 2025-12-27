@@ -64,11 +64,19 @@
 
                         <div class="card bg-light">
                             <div class="card-body">
-                                <h6 class="card-title fw-bold">Images</h6>
+                                <h6 class="card-title fw-bold mb-3">
+                                    <i class="fas fa-image me-2 text-primary"></i>Photo du Produit
+                                </h6>
                                 <div class="mb-3">
-                                    <label class="form-label">Sélectionner des images</label>
-                                    <input type="file" name="images" class="form-control" multiple accept="image/*" />
-                                    <small class="text-muted">La première image sera la principale.</small>
+                                    <label class="form-label fw-bold">Sélectionner la photo du produit</label>
+                                    <input type="file" name="images" id="imageInput" class="form-control" multiple accept="image/*" />
+                                    <small class="text-muted d-block mt-2">
+                                        <i class="fas fa-info-circle me-1"></i>La première image sera la photo principale affichée aux clients.
+                                    </small>
+                                </div>
+                                <div id="imagePreview" class="mt-3" style="display: none;">
+                                    <label class="form-label fw-bold">Aperçu :</label>
+                                    <div class="d-flex flex-wrap gap-2" id="previewContainer"></div>
                                 </div>
                             </div>
                         </div>
@@ -87,4 +95,36 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Aperçu des images sélectionnées
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const previewContainer = document.getElementById('previewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            previewContainer.innerHTML = '';
+            
+            if (this.files && this.files.length > 0) {
+                imagePreview.style.display = 'block';
+                
+                Array.from(this.files).forEach((file, index) => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const div = document.createElement('div');
+                            div.className = 'position-relative';
+                            div.style.width = '100px';
+                            div.style.height = '100px';
+                            div.innerHTML = `
+                                <img src="${e.target.result}" class="img-thumbnail w-100 h-100" style="object-fit: cover; border-radius: 8px;" />
+                                ${index === 0 ? '<span class="badge bg-primary position-absolute top-0 start-0 m-1">Principale</span>' : ''}
+                            `;
+                            previewContainer.appendChild(div);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            } else {
+                imagePreview.style.display = 'none';
+            }
+        });
+    </script>
 }

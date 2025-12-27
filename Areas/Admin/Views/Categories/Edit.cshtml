@@ -1,57 +1,103 @@
 @model ECommerceApp.Models.Categorie
 
 @{
-    ViewData["Title"] = "Modifier la catégorie";
+    ViewData["Title"] = "Modifier la Catégorie";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h1>Modifier la catégorie</h1>
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-dark fw-bold mb-0">
+                    <i class="fas fa-edit text-warning me-2"></i>Modifier la Catégorie
+                </h2>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                </a>
+            </div>
 
-<h4>Categorie</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="IdCategorie" />
-            <input type="hidden" asp-for="UrlImage" />
-            <div class="form-group">
-                <label asp-for="Nom" class="control-label"></label>
-                <input asp-for="Nom" class="form-control" />
-                <span asp-validation-for="Nom" class="text-danger"></span>
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-warning text-dark py-3 rounded-top-4" style="--bs-bg-opacity: .4;">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-info-circle me-2"></i>Informations de la catégorie</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="IdCategorie" />
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i> Erreurs de validation :</h5>
+                                <ul class="mb-0 ps-3">
+                                    @foreach (var modelState in ViewData.ModelState.Values)
+                                    {
+                                        foreach (var error in modelState.Errors)
+                                        {
+                                            <li class="text-danger fw-bold">@error.ErrorMessage</li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label asp-for="Nom" class="form-label fw-bold"><i class="fas fa-tag me-1"></i> Nom de la catégorie</label>
+                                <input asp-for="Nom" class="form-control form-control-lg" />
+                                <span asp-validation-for="Nom" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label asp-for="Description" class="form-label fw-bold"><i class="fas fa-align-left me-1"></i> Description</label>
+                                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="IdCategorieParent" class="form-label fw-bold"><i class="fas fa-sitemap me-1"></i> Catégorie Parente</label>
+                                <select asp-for="IdCategorieParent" class="form-select form-select-lg" asp-items="ViewBag.ParentCategoriesList">
+                                    <option value="">-- Aucune (Catégorie principale) --</option>
+                                </select>
+                                <div class="form-text">Si vide, cette catégorie sera au premier niveau. (Une catégorie ne peut pas être son propre parent)</div>
+                                <span asp-validation-for="IdCategorieParent" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold"><i class="far fa-image me-1"></i> Image de couverture</label>
+                                <div class="mb-2">
+                                    @if (!string.IsNullOrEmpty(Model.UrlImage))
+                                    {
+                                        <img src="@Model.UrlImage" class="img-thumbnail" style="max-height: 100px; border-radius: 8px;" alt="Image actuelle" />
+                                        <div class="small text-muted mt-1"><i class="fas fa-check-circle text-success me-1"></i>Image actuelle</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Aucune image</span>
+                                    }
+                                </div>
+                                <div class="input-group">
+                                    <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                                </div>
+                                <div class="form-text">Laisser vide pour conserver l'image actuelle.</div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm">
+                                <i class="fas fa-save me-2"></i> Mettre à jour
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label>Image Actuelle:</label>
-                @if(!string.IsNullOrEmpty(Model.UrlImage))
-                {
-                    <img src="@Model.UrlImage" style="max-width:100px;" />
-                }
-            </div>
-             <div class="form-group">
-                <label for="imageFile" class="control-label">Changer Image</label>
-                <input type="file" name="imageFile" class="form-control" />
-            </div>
-            <div class="form-group">
-                <label asp-for="IdCategorieParent" class="control-label">Catégorie Parente</label>
-                <select asp-for="IdCategorieParent" class ="form-control" asp-items="ViewBag.IdCategorieParent">
-                    <option value="">-- Aucune (Racine) --</option>
-                </select>
-                <span asp-validation-for="IdCategorieParent" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Enregistrer" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Retour à la liste</a>
 </div>
 
 @section Scripts {
