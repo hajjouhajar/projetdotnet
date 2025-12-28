@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ECommerceApp.Data;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace ECommerceApp.Controllers
@@ -18,40 +17,10 @@ namespace ECommerceApp.Controllers
         public async Task<IActionResult> Index()
         {
             var categories = await _context.Categories
-                .Include(c => c.Produits)
-                .Where(c => c.IdCategorieParent == null)
+                .Include(c => c.CategorieParent)
+                .Include(c => c.SousCategories)
                 .ToListAsync();
-
-            ViewBag.CartCount = await GetCartCount();
             return View(categories);
-        }
-
-        private async Task<int> GetCartCount()
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var userId = GetUserId();
-                if (userId > 0)
-                {
-                    var panier = await _context.Paniers
-                        .Include(p => p.Articles)
-                        .FirstOrDefaultAsync(p => p.IdUtilisateur == userId);
-
-                    return panier?.Articles.Sum(a => a.Quantite) ?? 0;
-                }
-            }
-            return 0;
-        }
-
-        private int GetUserId()
-        {
-            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-            if (userIdClaim != null)
-            {
-                return int.Parse(userIdClaim.Value);
-            }
-            return 0;
         }
     }
 }
-

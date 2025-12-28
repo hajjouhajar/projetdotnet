@@ -32,7 +32,7 @@ namespace ECommerceApp.ViewModels
         [Required(ErrorMessage = "La confirmation est requise")]
         [Compare("MotDePasse", ErrorMessage = "Les mots de passe ne correspondent pas")]
         [DataType(DataType.Password)]
-        public string ConfirmMotDePasse { get; set; }
+        public string ConfirmationMotDePasse { get; set; }
     }
 
     public class LoginViewModel
@@ -181,9 +181,6 @@ namespace ECommerceApp.ViewModels
         [Required(ErrorMessage = "La description est requise")]
         public string Description { get; set; }
 
-        [StringLength(100)]
-        public string Marque { get; set; }
-
         [Required(ErrorMessage = "Le prix est requis")]
         [Range(0.01, double.MaxValue, ErrorMessage = "Le prix doit être supérieur à 0")]
         public decimal PrixBase { get; set; }
@@ -193,7 +190,20 @@ namespace ECommerceApp.ViewModels
 
         public bool EstMisEnAvant { get; set; }
 
+        // Keep QuantiteStock for simple/bulk scenarios or total count display in list
         [Range(0, int.MaxValue, ErrorMessage = "Le stock ne peut pas être négatif")]
+        public int QuantiteStock { get; set; }
+
+        public List<VarianteViewModel> Variantes { get; set; } = new List<VarianteViewModel>();
+    }
+
+    public class VarianteViewModel
+    {
+        public int IdVariante { get; set; }
+        public string Couleur { get; set; }
+        public string Taille { get; set; }
+        public string CodeSKU { get; set; }
+        public decimal AjustementPrix { get; set; }
         public int QuantiteStock { get; set; }
     }
 

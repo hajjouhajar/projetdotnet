@@ -11,17 +11,21 @@ using ECommerceApp.ViewModels;
 using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
+using ECommerceApp.Services;
 
 namespace ECommerceApp.Controllers
 {
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IEmailService _emailService;
 
-        public AccountController(ApplicationDbContext context)
+        public AccountController(ApplicationDbContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         public IActionResult Register()
@@ -150,15 +154,26 @@ namespace ECommerceApp.Controllers
                 utilisateur.PasswordResetTokenExpiry = DateTime.UtcNow.AddHours(1);
                 await _context.SaveChangesAsync();
 
-                // generate URL to reset password (dev friendly - shows link instead of sending email)
+                // generate URL to reset password
                 var resetUrl = Url.Action("ResetPassword", "Account", new { token = token }, Request.Scheme);
-                TempData["InfoMessage"] = "Lien de réinitialisation (dev) : " + resetUrl;
+                
+                // Send email
+                try 
+                {
+                    var message = $"Pour réinitialiser votre mot de passe, cliquez sur ce lien : <a href='{resetUrl}'>Réinitialiser le mot de passe</a>";
+                    await _emailService.SendEmailAsync(model.Email, "Réinitialisation de mot de passe", message);
+                }
+                catch (Exception ex)
+                {
+                    // Log error (in a real app)
+                    // For now, inform user
+                    ModelState.AddModelError("", "Erreur lors de l'envoi de l'email : " + ex.Message);
+                    return View(model);
+                }
             }
-            else
-            {
-                // Do not reveal whether email exists
-                TempData["InfoMessage"] = "Si cet email existe, vous recevrez bientôt un lien pour réinitialiser le mot de passe (fonctionnalité désactivée en dev).";
-            }
+
+            // Always show the same message to avoid account enumeration
+            TempData["InfoMessage"] = "Si cet email existe, vous recevrez un lien pour réinitialiser votre mot de passe.";
 
             return RedirectToAction("ForgotPassword");
         }

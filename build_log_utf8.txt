@@ -1,0 +1,25 @@
+﻿  Identification des projets ├á restaurer...
+  Tous les projets sont ├á jour pour la restauration.
+C:\Users\user\source\repos\projetdotnet\Views\Shared\_Layout.cshtml(319,10): error RZ1025: The "nav" element was not closed.  All elements must be either self-closing or have a matching end tag. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Views\Shared\_Layout.cshtml(390,19): error RZ1026: Encountered end tag "div" with no matching start tag.  Are your start/end tags properly balanced? [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Views\Shared\_Layout.cshtml(391,15): error RZ1026: Encountered end tag "div" with no matching start tag.  Are your start/end tags properly balanced? [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Views\Shared\_Layout.cshtml(392,11): error RZ1026: Encountered end tag "nav" with no matching start tag.  Are your start/end tags properly balanced? [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Controllers\ProduitsController.cs(24,54): warning CS8632: L'annotation pour les types r├®f├®rence Nullable doit ├¬tre utilis├®e uniquement dans le code au sein d'un contexte d'annotations '#nullable'. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Controllers\ProduitsController.cs(24,131): warning CS8632: L'annotation pour les types r├®f├®rence Nullable doit ├¬tre utilis├®e uniquement dans le code au sein d'un contexte d'annotations '#nullable'. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\ViewModels\ProductListViewModel.cs(13,22): warning CS8632: L'annotation pour les types r├®f├®rence Nullable doit ├¬tre utilis├®e uniquement dans le code au sein d'un contexte d'annotations '#nullable'. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\ViewModels\ProductListViewModel.cs(17,22): warning CS8632: L'annotation pour les types r├®f├®rence Nullable doit ├¬tre utilis├®e uniquement dans le code au sein d'un contexte d'annotations '#nullable'. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+
+├ëCHEC de la build.
+
+C:\Users\user\source\repos\projetdotnet\Controllers\ProduitsController.cs(24,54): warning CS8632: L'annotation pour les types r├®f├®rence Nullable doit ├¬tre utilis├®e uniquement dans le code au sein d'un contexte d'annotations '#nullable'. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Controllers\ProduitsController.cs(24,131): warning CS8632: L'annotation pour les types r├®f├®rence Nullable doit ├¬tre utilis├®e uniquement dans le code au sein d'un contexte d'annotations '#nullable'. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\ViewModels\ProductListViewModel.cs(13,22): warning CS8632: L'annotation pour les types r├®f├®rence Nullable doit ├¬tre utilis├®e uniquement dans le code au sein d'un contexte d'annotations '#nullable'. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\ViewModels\ProductListViewModel.cs(17,22): warning CS8632: L'annotation pour les types r├®f├®rence Nullable doit ├¬tre utilis├®e uniquement dans le code au sein d'un contexte d'annotations '#nullable'. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Views\Shared\_Layout.cshtml(319,10): error RZ1025: The "nav" element was not closed.  All elements must be either self-closing or have a matching end tag. [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Views\Shared\_Layout.cshtml(390,19): error RZ1026: Encountered end tag "div" with no matching start tag.  Are your start/end tags properly balanced? [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Views\Shared\_Layout.cshtml(391,15): error RZ1026: Encountered end tag "div" with no matching start tag.  Are your start/end tags properly balanced? [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+C:\Users\user\source\repos\projetdotnet\Views\Shared\_Layout.cshtml(392,11): error RZ1026: Encountered end tag "nav" with no matching start tag.  Are your start/end tags properly balanced? [C:\Users\user\source\repos\projetdotnet\ECommerceApp.csproj]
+    4 Avertissement(s)
+    4 Erreur(s)
+
+Temps ├®coul├® 00:00:03.25

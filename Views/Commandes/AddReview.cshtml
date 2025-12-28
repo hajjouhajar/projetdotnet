@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Donner un avis";
+}
+
+<h1>Donner un avis</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="AddReview" method="post">
+            <input type="hidden" name="idProduit" value="@ViewData["IdProduit"]" />
+            
+            <div class="form-group mb-3">
+                <label class="form-label">Note (1-5)</label>
+                <select name="note" class="form-select">
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4 - Très bien</option>
+                    <option value="3">3 - Bien</option>
+                    <option value="2">2 - Moyen</option>
+                    <option value="1">1 - Mauvais</option>
+                </select>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label class="form-label">Commentaire</label>
+                <textarea name="commentaire" class="form-control" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Envoyer l'avis</button>
+        </form>
+    </div>
+</div>

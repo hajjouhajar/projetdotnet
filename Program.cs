@@ -2,8 +2,14 @@ using ECommerceApp.Data;
 using ECommerceApp.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
+
+// Configurer la licence QuestPDF (Indispensable)
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddTransient<ECommerceApp.Services.IEmailService, ECommerceApp.Services.EmailService>();
+builder.Services.AddScoped<ECommerceApp.Services.IPdfService, ECommerceApp.Services.PdfService>();
 
 // Configuration
 var configuration = builder.Configuration;
@@ -36,7 +42,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("Authenticated", policy => policy.RequireAuthenticatedUser());
 });
 
-// Session (optionnel, utile pour panier invité)
+// Session (optionnel, utile pour panier invitÃ©)
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -57,18 +63,18 @@ builder.Services.AddControllersWithViews()
         options.AreaViewLocationFormats.Add("/Areas/{2}/Views/Shared/{0}.cshtml");
     });
 
-// Ajouter les services HttpContextAccessor pour accéder à HttpContext dans les services
+// Ajouter les services HttpContextAccessor pour accÃ©der Ã  HttpContext dans les services
 builder.Services.AddHttpContextAccessor();
 
-// Ajouter les services de mémoire cache pour les données fréquentes
+// Ajouter les services de mÃ©moire cache pour les donnÃ©es frÃ©quentes
 builder.Services.AddMemoryCache();
 
-// Configuration pour le chat bot (si utilisé)
+// Configuration pour le chat bot (si utilisÃ©)
 builder.Services.Configure<GroqSettings>(configuration.GetSection("Groq"));
 
 var app = builder.Build();
 
-// Middleware de développement
+// Middleware de dÃ©veloppement
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -88,7 +94,7 @@ app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Middleware pour gérer l'area admin
+// Middleware pour gÃ©rer l'area admin
 app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/Admin", StringComparison.OrdinalIgnoreCase))
@@ -109,7 +115,7 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Routes personnalisées
+// Routes personnalisÃ©es
 app.MapControllerRoute(
     name: "areaRoute",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
@@ -143,10 +149,10 @@ app.MapControllerRoute(
     pattern: "Checkout/{action=Index}/{id?}",
     defaults: new { controller = "Checkout" });
 
-// Fallback route pour les pages non trouvées
+// Fallback route pour les pages non trouvÃ©es
 app.MapFallbackToController("NotFound", "Home");
 
-// Initialisation de la base de données avec meilleure gestion d'erreurs
+// Initialisation de la base de donnÃ©es avec meilleure gestion d'erreurs
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -156,11 +162,11 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
 
-        logger.LogInformation("Vérification de la base de données...");
+        logger.LogInformation("VÃ©rification de la base de donnÃ©es...");
 
         if (context.Database.CanConnect())
         {
-            logger.LogInformation("Base de données connectée avec succès.");
+            logger.LogInformation("Base de donnÃ©es connectÃ©e avec succÃ¨s.");
 
             // Ensure columns required by model exist to avoid runtime SqlException when columns added to model but no migration
             try
@@ -190,7 +196,7 @@ using (var scope = app.Services.CreateScope())
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Erreur lors de la vérification/création de colonnes additionnelles.");
+                logger.LogWarning(ex, "Erreur lors de la vÃ©rification/crÃ©ation de colonnes additionnelles.");
             }
 
             // Appliquer les migrations pendantes si des migrations existent
@@ -201,7 +207,7 @@ using (var scope = app.Services.CreateScope())
                 {
                     logger.LogInformation("Application des migrations...");
                     await context.Database.MigrateAsync();
-                    logger.LogInformation("Migrations appliquées avec succès.");
+                    logger.LogInformation("Migrations appliquÃ©es avec succÃ¨s.");
                 }
                 else
                 {
@@ -210,33 +216,33 @@ using (var scope = app.Services.CreateScope())
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Erreur lors de l'application des migrations (continuation sans échec)");
+                logger.LogWarning(ex, "Erreur lors de l'application des migrations (continuation sans Ã©chec)");
             }
         }
         else
         {
-            logger.LogWarning("Impossible de se connecter à la base de données.");
-            logger.LogInformation("Tentative de création de la base de données...");
+            logger.LogWarning("Impossible de se connecter Ã  la base de donnÃ©es.");
+            logger.LogInformation("Tentative de crÃ©ation de la base de donnÃ©es...");
             await context.Database.EnsureCreatedAsync();
-            logger.LogInformation("Base de données créée avec succès.");
+            logger.LogInformation("Base de donnÃ©es crÃ©Ã©e avec succÃ¨s.");
         }
 
-        // Seed des données initiales
+        // Seed des donnÃ©es initiales
         await SeedDataAsync(context, logger);
     }
     catch (Exception ex)
     {
-        logger.LogError(ex, "Erreur lors de l'initialisation de la base de données");
-        logger.LogWarning("L'application continue malgré l'erreur d'initialisation de la base de données.");
+        logger.LogError(ex, "Erreur lors de l'initialisation de la base de donnÃ©es");
+        logger.LogWarning("L'application continue malgrÃ© l'erreur d'initialisation de la base de donnÃ©es.");
     }
 }
 
 app.Run();
 
-// Méthode pour initialiser les données de base
+// MÃ©thode pour initialiser les donnÃ©es de base
 async Task SeedDataAsync(ApplicationDbContext context, ILogger logger)
 {
-    logger.LogInformation("Début de l'initialisation des données...");
+    logger.LogInformation("DÃ©but de l'initialisation des donnÃ©es...");
 
     // Modes de livraison
     if (!context.ModesLivraison.Any())
@@ -247,14 +253,14 @@ async Task SeedDataAsync(ApplicationDbContext context, ILogger logger)
             new ModeLivraison { Nom = "Point Relais", Frais = 20.00m, DelaiEstime = "2-4 jours ouvrables" }
         );
         await context.SaveChangesAsync();
-        logger.LogInformation("Modes de livraison ajoutés.");
+        logger.LogInformation("Modes de livraison ajoutÃ©s.");
     }
     else
     {
-        logger.LogInformation("Les modes de livraison existent déjà.");
+        logger.LogInformation("Les modes de livraison existent dÃ©jÃ .");
     }
 
-    // Créer un admin par défaut
+    // CrÃ©er un admin par dÃ©faut
     if (!context.Utilisateurs.Any(u => u.Role == "Admin"))
     {
         var salt = GenerateSalt();
@@ -275,31 +281,31 @@ async Task SeedDataAsync(ApplicationDbContext context, ILogger logger)
 
         context.Utilisateurs.Add(admin);
         await context.SaveChangesAsync();
-        logger.LogInformation("Admin par défaut créé.");
+        logger.LogInformation("Admin par dÃ©faut crÃ©Ã©.");
     }
     else
     {
-        logger.LogInformation("L'utilisateur admin existe déjà.");
+        logger.LogInformation("L'utilisateur admin existe dÃ©jÃ .");
     }
 
-    // Catégories par défaut
+    // CatÃ©gories par dÃ©faut
     if (!context.Categories.Any())
     {
         context.Categories.AddRange(
-            new Categorie { Nom = "Électronique", Description = "Produits électroniques" },
-            new Categorie { Nom = "Vêtements", Description = "Mode et habillement" },
+            new Categorie { Nom = "Ã‰lectronique", Description = "Produits Ã©lectroniques" },
+            new Categorie { Nom = "VÃªtements", Description = "Mode et habillement" },
             new Categorie { Nom = "Maison", Description = "Articles pour la maison" },
             new Categorie { Nom = "Livres", Description = "Livres et magazines" }
         );
         await context.SaveChangesAsync();
-        logger.LogInformation("Catégories par défaut ajoutées.");
+        logger.LogInformation("CatÃ©gories par dÃ©faut ajoutÃ©es.");
     }
     else
     {
-        logger.LogInformation("Les catégories existent déjà.");
+        logger.LogInformation("Les catÃ©gories existent dÃ©jÃ .");
     }
 
-    logger.LogInformation("Initialisation des données terminée.");
+    logger.LogInformation("Initialisation des donnÃ©es terminÃ©e.");
 }
 
 // Fonctions utilitaires pour le seeding
@@ -324,7 +330,7 @@ string HashPassword(string password, string salt)
     }
 }
 
-// Classe pour les paramètres Groq (si utilisé)
+// Classe pour les paramÃ¨tres Groq (si utilisÃ©)
 public class GroqSettings
 {
     public string ApiKey { get; set; }

@@ -3,155 +3,491 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Admin Panel</title>
+    <title>@ViewData["Title"] - NatureMarket</title>
+    <!-- Google Fonts for Premium Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary-amber: #D4A650;
-            --secondary-green: #8B9B6E;
-            --accent-gold: #B8860B;
-            --light-cream: #F5F1E8;
-            --dark-brown: #5C4A33;
-            --warm-white: #FFF8E7;
+            /* Premium Earthy Palette - Unified with Auth Pages */
+            --nature-green: #7E9F70;     /* Sage Green - Primary Action */
+            --nature-dark: #5C8050;      /* Darker Green for Hover */
+            --primary-brown: #5C4A33;    /* Deep Earth Brown - Text/Headers */
+            --primary-gold: #5C8050; /* Gold/Amber - Accents */
+            --bg-cream: #F9F7F2;         /* Light Cream - Background */
+            --card-white: #FFFFFF;
+            --text-dark: #2C241B;        
+            --sidebar-width: 260px;
+            --shadow-soft: 0 10px 30px rgba(92, 74, 51, 0.08);
+            --border-radius: 12px;
         }
 
         body {
-            background-color: var(--light-cream);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-cream);
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary-brown);
+            font-weight: 700;
+        }
+
+        /* --- GLOBAL BOOTSTRAP OVERRIDES --- */
+        .text-primary { color: var(--nature-green) !important; }
+        .bg-primary { background-color: var(--nature-green) !important; }
+        
+        /* Buttons - Modern Pill Shape */
+        .btn {
+            border-radius: 50px;
+            padding: 8px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--nature-green);
+            border-color: var(--nature-green);
+            box-shadow: 0 4px 15px rgba(126, 159, 112, 0.4);
+        }
+        
+        .btn-primary:hover, .btn-primary:focus {
+            background-color: var(--nature-dark);
+            border-color: var(--nature-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(126, 159, 112, 0.6);
+        }
+        
+        .btn-outline-primary {
+            color: var(--nature-green);
+            border-color: var(--nature-green);
+            background: transparent;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--nature-green);
+            color: white;
+            border-color: var(--nature-green);
+            transform: translateY(-2px);
+        }
+
+        /* Forms - Soft & Clean */
+        .form-control, .form-select {
+            border: 2px solid #E0DED5;
+            border-radius: var(--border-radius);
+            padding: 12px 15px;
+            background-color: var(--card-white);
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--nature-green);
+            box-shadow: 0 0 0 4px rgba(126, 159, 112, 0.15);
+        }
+
+        /* Cards - Glassmorphism/Floating */
+        .card {
+            border: none;
+            border-radius: 16px;
+            background: var(--card-white);
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(92, 74, 51, 0.12);
+        }
+
+        /* Tables - Modern */
+        .table {
+            --bs-table-bg: transparent;
+            color: var(--text-dark);
+        }
+        .table thead th {
+            border-bottom: 2px solid rgba(92,74,51,0.1);
+            color: var(--primary-brown);
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+        .table td {
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(92,74,51,0.05);
+        }
+
+        /* Links */
+        a { color: var(--nature-green); text-decoration: none; }
+        a:hover { color: var(--primary-brown); }
+
+        /* --- ADMIN SIDEBAR --- */
+        .admin-wrapper { 
+            display: flex; 
+            width: 100%;
+            min-height: 100vh;
         }
 
         .admin-sidebar {
-            background-color: var(--dark-brown);
-            min-height: 100vh;
-            padding: 30px 0;
-            position: fixed;
-            width: 250px;
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-brown) 0%, #3e3223 100%);
+            color: var(--white);
+            position: sticky; /* Sticky pour éviter les décalages */
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            display: flex; 
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
         }
 
-        .sidebar-brand {
-            color: var(--primary-amber);
+        .sidebar-brand { padding: 30px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .brand-logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--primary-gold); }
+        .sidebar-menu { list-style: none; padding: 20px 0; margin: 0; flex-grow: 1; }
+        .sidebar-menu li a {
+            padding: 16px 30px; display: flex; align-items: center; color: rgba(255,255,255,0.7);
+            text-decoration: none; transition: all 0.3s; border-left: 4px solid transparent; font-size: 0.95rem;
+        }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background: rgba(212, 166, 80, 0.1); color: var(--primary-gold); border-left-color: var(--primary-gold);
+        }
+        .sidebar-menu li a i { width: 30px; font-size: 1.1rem; margin-right: 10px; }
+        
+        .admin-content { 
+            flex: 1; 
+            width: 100%;
+            margin-left: 0 !important; 
+            padding: 40px; 
+            background-color: var(--bg-cream); 
+        }
+
+        /* --- CLIENT NAVBAR - CLEAN & MODERN --- */
+        .client-navbar {
+            background-color: var(--card-white); /* Clean White Background */
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03); /* Very subtle shadow */
+            transition: all 0.3s;
+        }
+        
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
             font-size: 1.8rem;
+            color: var(--primary-brown) !important;
             font-weight: 700;
-            text-align: center;
-            margin-bottom: 40px;
-            padding: 0 20px;
+        }
+        
+        .nav-link {
+            color: var(--primary-brown) !important;
+            font-weight: 500;
+            padding: 8px 18px !important;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--nature-green) !important;
+            background-color: rgba(126, 159, 112, 0.1);
+        }
+        
+        /* Auth Buttons in Nav */
+        .btn-nav-login {
+            color: var(--primary-brown);
+            border: 2px solid var(--primary-brown);
+            margin-right: 10px;
+        }
+        .btn-nav-login:hover {
+            background-color: var(--primary-brown);
+            color: white;
+        }
+        .btn-nav-signup {
+            background-color: var(--nature-green);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(126, 159, 112, 0.3);
+        }
+        .btn-nav-signup:hover {
+            background-color: var(--nature-dark);
+            transform: translateY(-2px);
         }
 
-        .sidebar-menu {
-            list-style: none;
-            padding: 0;
+        /* --- FOOTER --- */
+        .site-footer {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, #3e3223 100%);
+            color: rgba(255,255,255,0.8);
+            padding: 80px 0 30px;
+            margin-top: auto;
         }
-
-            .sidebar-menu li {
-                margin-bottom: 5px;
-            }
-
-            .sidebar-menu a {
-                color: white;
-                text-decoration: none;
-                padding: 15px 25px;
-                display: block;
-                transition: all 0.3s;
-                border-left: 4px solid transparent;
-            }
-
-                .sidebar-menu a:hover,
-                .sidebar-menu a.active {
-                    background-color: rgba(212, 166, 80, 0.2);
-                    border-left-color: var(--primary-amber);
-                }
-
-            .sidebar-menu i {
-                width: 25px;
-                margin-right: 10px;
-            }
-
-        .main-content {
-            margin-left: 0; /* default for non-admin */
-            padding: 30px;
-        }
-
-        .admin-header {
-            background: white;
-            padding: 20px 30px;
-            border-radius: 15px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-            .admin-header h1 {
-                color: var(--dark-brown);
-                font-size: 2rem;
-                font-weight: 700;
-                margin: 0;
-            }
-
-        /* Ajoutez les autres styles ici... */
+        .footer-heading { color: var(--primary-gold); font-family: 'Playfair Display', serif; margin-bottom: 25px; }
+        .footer-links a { color: rgba(255,255,255,0.7); display: block; margin-bottom: 12px; transition: 0.3s; }
+        .footer-links a:hover { color: var(--primary-gold); padding-left: 5px; }
+        
+        /* --- UTILS --- */
+        .badge { padding: 0.5em 1em; border-radius: 6px; font-weight: 500; }
+        .alert { border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     </style>
-
-    @* Render optional Styles section from views *@
-    @RenderSection("Styles", required: false)
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     @{
         var area = (ViewContext.RouteData.Values["area"] ?? "").ToString();
-        var isAdminArea = string.Equals(area, "Admin", StringComparison.OrdinalIgnoreCase);
+        var controller = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+        var action = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+        
+        // --- MODIFICATION ICI ---
+        // On récupère le chemin de l'URL pour être sûr
+        var path = ViewContext.HttpContext.Request.Path.Value ?? "";
+        
+        // On active le mode Admin si l'Area est Admin OU si l'URL commence par /Admin
+        var isAdminArea = string.Equals(area, "Admin", StringComparison.OrdinalIgnoreCase) 
+                          || path.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase);
     }
 
     @if (isAdminArea)
     {
-        <div class="admin-sidebar">
-            <div class="sidebar-brand">
-                <i class="fas fa-leaf"></i> Admin
-            </div>
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="/Admin/Dashboard" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
-                        <i class="fas fa-chart-line"></i> Tableau de bord
+        <div class="admin-wrapper">
+            <!-- Admin Sidebar -->
+            <nav class="admin-sidebar">
+                <div class="sidebar-brand">
+                    <a href="/Admin/Dashboard" class="brand-logo">
+                        <i class="fas fa-leaf"></i> Admin
                     </a>
-                </li>
-                <li>
-                    <a href="/Admin/Produits" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Produits" ? "active" : "")">
-                        <i class="fas fa-box"></i> Produits
-                    </a>
-                </li>
-                <li>
-                    <a href="/Admin/Commandes" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Commandes" ? "active" : "")">
-                        <i class="fas fa-shopping-bag"></i> Commandes
-                    </a>
-                </li>
-                <li>
-                    <a href="/Admin/Categories" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Categories" ? "active" : "")">
-                        <i class="fas fa-tags"></i> Catégories
-                    </a>
-                </li>
-                <li>
-                    <a href="/Admin/Utilisateurs" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Utilisateurs" ? "active" : "")">
-                        <i class="fas fa-users"></i> Clients
-                    </a>
-                </li>
-                <li><a href="/"><i class="fas fa-home"></i> Retour au site</a></li>
-            </ul>
+                </div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="/Admin/Dashboard" class="@(controller == "Dashboard" ? "active" : "")">
+                            <i class="fas fa-chart-line"></i> Tableau de bord
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/Admin/Produits" class="@(controller == "Produits" ? "active" : "")">
+                            <i class="fas fa-box"></i> Produits
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/Admin/Commandes" class="@(controller == "Commandes" ? "active" : "")">
+                            <i class="fas fa-shopping-bag"></i> Commandes
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/Admin/Categories" class="@(controller == "Categories" ? "active" : "")">
+                            <i class="fas fa-tags"></i> Catégories
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/Admin/Utilisateurs" class="@(controller == "Utilisateurs" ? "active" : "")">
+                            <i class="fas fa-users"></i> Clients
+                        </a>
+                    </li>
+                    <li style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <a href="/">
+                            <i class="fas fa-home"></i> Retour au site
+                        </a>
+                    </li>
+                </ul>
+            </nav>
 
-            <!-- Render categories list and add-button in sidebar -->
-            @await Component.InvokeAsync("AdminCategoriesSidebar")
-        </div>
-        <div class="main-content" style="margin-left:250px;">
-            @RenderBody()
+            <!-- Admin Content -->
+            <div class="admin-content">
+                <!-- Admin Topbar -->
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                    <div>
+                        <h2 class="h4 m-0 text-gray-800">@ViewData["Title"]</h2>
+                    </div>
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark" id="adminDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; color: white;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="fw-bold">@User.Identity.Name</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="adminDropdown">
+                            <li>
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                
+                @RenderBody()
+            </div>
         </div>
     }
     else
     {
-        <div class="main-content">
-            @RenderBody()
-        </div>
+        <!-- Client Navigation -->
+        <nav class="navbar navbar-expand-lg client-navbar sticky-top">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <i class="fas fa-leaf me-2"></i>NatureMarket
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#clientNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="clientNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link @(controller == "Home" ? "active" : "")" href="/">Accueil</a>
+                        </li>
+                        <li class="nav-item">
+                            <!-- Direct link to Catalogue as core browsing experience -->
+                            <a class="nav-link @(controller == "Produits" ? "active" : "")" href="/Produits">Catalogue (Produits)</a>
+                        </li>
+                        @await Component.InvokeAsync("CategoriesNavbar")
+                         @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(controller == "Commandes" ? "active" : "")" href="/Commandes">Mes Commandes</a>
+                            </li>
+                        }
+                    </ul>
+                    
+                    <ul class="navbar-nav align-items-center">
+                         @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(controller == "Panier" ? "active" : "")" href="/Panier">
+                                    <i class="fas fa-shopping-cart"></i> Panier
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user-circle me-1"></i> Bonjour, @User.Identity.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow">
+                                    <li><a class="dropdown-item" href="/Account/Profile">Mon Profil</a></li>
+                                    @if(User.IsInRole("Admin")) {
+                                        <li><a class="dropdown-item" href="/Admin/Dashboard">Administration</a></li>
+                                    }
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                         <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline w-100">
+                                            <button type="submit" class="dropdown-item text-danger">Déconnexion</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item me-3">
+                                <a class="nav-link position-relative" href="/Panier">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </a>
+                            </li>
+                             <li class="nav-item me-2">
+                                <a class="btn btn-nav-login rounded-pill px-4" href="/Account/Login">Se connecter</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-nav-signup rounded-pill px-4" href="/Account/Register">S'inscrire</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main style="flex: 1;">
+            <div class="container py-5">
+                 @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm my-3" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm my-3" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @RenderBody()
+            </div>
+        </main>
+
+        <!-- Premium Footer -->
+        <footer class="site-footer">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <h5 class="footer-heading"><i class="fas fa-leaf me-2"></i>NatureMarket</h5>
+                        <p>Votre destination pour des produits naturels et authentiques. Qualité garantie et service client dévoué.</p>
+                        <div class="mt-3">
+                            <a href="#" class="text-white me-3"><i class="fab fa-facebook fa-lg"></i></a>
+                            <a href="#" class="text-white me-3"><i class="fab fa-instagram fa-lg"></i></a>
+                            <a href="#" class="text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-4">
+                        <h5 class="footer-heading">Navigation</h5>
+                        <ul class="footer-links">
+                            <li><a href="/">Accueil</a></li>
+                            <li><a href="/Produits">Catalogue</a></li>
+                            <li><a href="/Produits">Catégories</a></li>
+                            <li><a href="#">À Propos</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-2 mb-4">
+                        <h5 class="footer-heading">Client</h5>
+                        <ul class="footer-links">
+                            <li><a href="/Account/Login">Connexion</a></li>
+                            <li><a href="/Account/Register">Inscription</a></li>
+                            <li><a href="/Commandes">Mes Commandes</a></li>
+                            <li><a href="#">Aide & Contact</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <h5 class="footer-heading">Newsletter</h5>
+                        <p>Inscrivez-vous pour recevoir nos offres exclusives.</p>
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" placeholder="Votre email" aria-label="Votre email">
+                            <button class="btn btn-primary" type="button">S'abonner</button>
+                        </div>
+                    </div>
+                </div>
+                <hr style="border-color: rgba(255,255,255,0.1);">
+                <div class="text-center pt-3">
+                    <p class="mb-0">&copy; @DateTime.Now.Year NatureMarket. Tous droits réservés.</p>
+                </div>
+            </div>
+        </footer>
     }
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @* Chatbot NatureAssistant *@
+    <partial name="_ChatBot" />
+
+
+    
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

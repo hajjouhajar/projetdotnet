@@ -1,11 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ECommerceApp.Data;
 using ECommerceApp.Models;
 using ECommerceApp.ViewModels;
-using System.Linq;
-using System.Threading.Tasks;
-using System;
 
 namespace ECommerceApp.Controllers
 {
@@ -18,168 +20,112 @@ namespace ECommerceApp.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(int? categorieId, string search, int page = 1, int pageSize = 12)
+        // GET: Produits
+        public async Task<IActionResult> Index(string searchString, int? categoryId, decimal? minPrice, decimal? maxPrice, string brand, bool? inStock)
         {
             var query = _context.Produits
                 .Include(p => p.Categorie)
                 .Include(p => p.Images)
-                .Include(p => p.Variantes)
-                .Include(p => p.Avis)
-                .Where(p => !p.EstSupprime);
+                .Include(p => p.Variantes) // Needed for stock check
+                .AsQueryable();
 
-            if (categorieId.HasValue)
+            // 1. Filtering
+            if (!string.IsNullOrEmpty(searchString))
             {
-                query = query.Where(p => p.IdCategorie == categorieId.Value);
+                query = query.Where(p => p.Nom.Contains(searchString) || p.Description.Contains(searchString));
             }
 
-            if (!string.IsNullOrEmpty(search))
+            if (categoryId.HasValue)
             {
-                query = query.Where(p => p.Nom.Contains(search) || 
-                                         p.Description.Contains(search) || 
-                                         p.Marque.Contains(search));
+                query = query.Where(p => p.IdCategorie == categoryId || p.Categorie.IdCategorieParent == categoryId);
             }
 
-            var totalItems = await query.CountAsync();
-            var produits = await query
-                .OrderByDescending(p => p.EstMisEnAvant)
-                .ThenByDescending(p => p.DateCreation)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
+            if (minPrice.HasValue)
+            {
+                query = query.Where(p => p.PrixBase >= minPrice.Value);
+            }
 
-            var categories = await _context.Categories.ToListAsync();
+            if (maxPrice.HasValue)
+            {
+                query = query.Where(p => p.PrixBase <= maxPrice.Value);
+            }
 
-            ViewBag.Categories = categories;
-            ViewBag.CategorieId = categorieId;
-            ViewBag.Search = search;
-            ViewBag.CurrentPage = page;
-            ViewBag.TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            ViewBag.CartCount = await GetCartCount();
+            if (!string.IsNullOrEmpty(brand))
+            {
+                query = query.Where(p => p.Marque == brand);
+            }
 
-            return View(produits);
+            if (inStock == true)
+            {
+                query = query.Where(p => p.Variantes.Any(v => v.QuantiteStock > 0));
+            }
+
+            // 2. Sorting / Featured
+            // Featured products first, then by date
+            query = query.OrderByDescending(p => p.EstMisEnAvant).ThenByDescending(p => p.DateCreation);
+
+            var produits = await query.ToListAsync();
+
+            // 3. Prepare ViewModel Data
+            var allCategories = await _context.Categories.ToListAsync(); // For sidebar
+            var allBrands = await _context.Produits.Where(p => !string.IsNullOrEmpty(p.Marque)).Select(p => p.Marque).Distinct().ToListAsync();
+
+            var viewModel = new ProductListViewModel
+            {
+                Produits = produits,
+                Categories = allCategories,
+                Marques = allBrands,
+                CurrentSearchString = searchString,
+                CurrentCategoryId = categoryId,
+                CurrentMinPrice = minPrice,
+                CurrentMaxPrice = maxPrice,
+                CurrentBrand = brand,
+                CurrentInStock = inStock ?? false
+            };
+
+            return View(viewModel);
         }
 
-        public async Task<IActionResult> Details(int id)
+        // GET: Produits/Details/5
+        public async Task<IActionResult> Details(int? id)
         {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
             var produit = await _context.Produits
                 .Include(p => p.Categorie)
                 .Include(p => p.Images)
                 .Include(p => p.Variantes)
                 .Include(p => p.Avis)
-                    .ThenInclude(a => a.Utilisateur)
-                .FirstOrDefaultAsync(p => p.IdProduit == id && !p.EstSupprime);
+                .ThenInclude(a => a.Utilisateur)
+                .FirstOrDefaultAsync(m => m.IdProduit == id);
 
             if (produit == null)
             {
                 return NotFound();
             }
-
-            var produitsSimilaires = await _context.Produits
-                .Include(p => p.Images)
-                .Where(p => p.IdCategorie == produit.IdCategorie && 
-                           p.IdProduit != id && 
-                           !p.EstSupprime)
-                .Take(4)
-                .ToListAsync();
-
-            ViewBag.ProduitsSimilaires = produitsSimilaires;
-            ViewBag.CartCount = await GetCartCount();
 
             return View(produit);
         }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddAvis(int idProduit, int note, string commentaire)
+        
+        // Autocomplete Suggestion Action
+        [HttpGet]
+        public async Task<IActionResult> SearchSuggestions(string term)
         {
-            if (!User.Identity.IsAuthenticated)
+            if (string.IsNullOrEmpty(term))
             {
-                // redirect to login with returnUrl
-                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Details", "Produits", new { id = idProduit }) });
+                return Json(new List<string>());
             }
 
-            var userId = GetUserId();
-            if (userId == 0)
-            {
-                TempData["ErrorMessage"] = "Impossible d'identifier l'utilisateur.";
-                return RedirectToAction("Details", new { id = idProduit });
-            }
+            var suggestions = await _context.Produits
+                .Where(p => p.Nom.Contains(term))
+                .Select(p => p.Nom)
+                .Take(5)
+                .ToListAsync();
 
-            if (note < 1 || note > 5)
-            {
-                TempData["ErrorMessage"] = "Veuillez sélectionner une note valide (1-5).";
-                return RedirectToAction("Details", new { id = idProduit });
-            }
-
-            if (string.IsNullOrWhiteSpace(commentaire) || commentaire.Length < 5)
-            {
-                TempData["ErrorMessage"] = "Le commentaire doit contenir au moins 5 caractères.";
-                return RedirectToAction("Details", new { id = idProduit });
-            }
-
-            var produit = await _context.Produits.FindAsync(idProduit);
-            if (produit == null)
-            {
-                return NotFound();
-            }
-
-            var avis = new AvisClient
-            {
-                IdProduit = idProduit,
-                IdUtilisateur = userId,
-                Note = note,
-                Commentaire = commentaire,
-                DateCreation = DateTime.Now
-            };
-
-            _context.AvisClients.Add(avis);
-            await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] = "Merci pour votre avis !";
-            return RedirectToAction("Details", new { id = idProduit });
-        }
-
-        public async Task<IActionResult> Search(string q)
-        {
-            if (string.IsNullOrEmpty(q))
-            {
-                return RedirectToAction("Index");
-            }
-
-            return RedirectToAction("Index", new { search = q });
-        }
-
-        public async Task<IActionResult> Categorie(int id)
-        {
-            return RedirectToAction("Index", new { categorieId = id });
-        }
-
-        private async Task<int> GetCartCount()
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var userId = GetUserId();
-                if (userId > 0)
-                {
-                    var panier = await _context.Paniers
-                        .Include(p => p.Articles)
-                        .FirstOrDefaultAsync(p => p.IdUtilisateur == userId);
-
-                    return panier?.Articles.Sum(a => a.Quantite) ?? 0;
-                }
-            }
-            return 0;
-        }
-
-        private int GetUserId()
-        {
-            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-            if (userIdClaim != null)
-            {
-                return int.Parse(userIdClaim.Value);
-            }
-            return 0;
+            return Json(suggestions);
         }
     }
 }
-

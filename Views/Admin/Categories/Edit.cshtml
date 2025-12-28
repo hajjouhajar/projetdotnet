@@ -1,0 +1,59 @@
+@model ECommerceApp.Models.Categorie
+
+@{
+    ViewData["Title"] = "Modifier la catégorie";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Modifier la catégorie</h1>
+
+<h4>Categorie</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="IdCategorie" />
+            <input type="hidden" asp-for="UrlImage" />
+            <div class="form-group">
+                <label asp-for="Nom" class="control-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label>Image Actuelle:</label>
+                @if(!string.IsNullOrEmpty(Model.UrlImage))
+                {
+                    <img src="@Model.UrlImage" style="max-width:100px;" />
+                }
+            </div>
+             <div class="form-group">
+                <label for="imageFile" class="control-label">Changer Image</label>
+                <input type="file" name="imageFile" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label asp-for="IdCategorieParent" class="control-label">Catégorie Parente</label>
+                <select asp-for="IdCategorieParent" class ="form-control" asp-items="ViewBag.IdCategorieParent">
+                    <option value="">-- Aucune (Racine) --</option>
+                </select>
+                <span asp-validation-for="IdCategorieParent" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Enregistrer" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Retour à la liste</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

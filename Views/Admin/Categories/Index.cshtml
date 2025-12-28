@@ -1,0 +1,54 @@
+@model IEnumerable<ECommerceApp.Models.Categorie>
+
+@{
+    ViewData["Title"] = "Gérer les catégories";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Gérer les catégories</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Créer une nouvelle catégorie</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Nom)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                Parent
+            </th>
+            <th>Image</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Nom)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CategorieParent.Nom)
+            </td>
+            <td>
+                @if(!string.IsNullOrEmpty(item.UrlImage))
+                {
+                    <img src="@item.UrlImage" style="max-width:50px;" />
+                }
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.IdCategorie">Modifier</a> |
+                <a asp-action="Delete" asp-route-id="@item.IdCategorie">Supprimer</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

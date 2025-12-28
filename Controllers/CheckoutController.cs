@@ -8,6 +8,7 @@ using ECommerceApp.ViewModels;
 using System.Threading.Tasks;
 using System.Linq;
 using System;
+using ECommerceApp.Services;
 
 namespace ECommerceApp.Controllers
 {
@@ -15,10 +16,12 @@ namespace ECommerceApp.Controllers
     public class CheckoutController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IPdfService _pdfService;
 
-        public CheckoutController(ApplicationDbContext context)
+        public CheckoutController(ApplicationDbContext context, IPdfService pdfService)
         {
             _context = context;
+            _pdfService = pdfService;
         }
 
         private int GetUserId()
@@ -205,7 +208,7 @@ namespace ECommerceApp.Controllers
             return View(commande);
         }
 
-        // GET: Télécharger la facture PDF
+        // GET: Télécharger la facture PDF (Réel)
         public async Task<IActionResult> TelechargerFacture(int id)
         {
             var userId = GetUserId();
@@ -217,93 +220,13 @@ namespace ECommerceApp.Controllers
 
             if (commande == null) return NotFound();
 
-            var pdfBytes = GenerateInvoicePDF(commande);
-            return File(pdfBytes, "application/pdf", $"Facture_{commande.IdCommande}.pdf");
+            var pdfBytes = _pdfService.GenerateFacture(commande);
+            return File(pdfBytes, "application/pdf", $"Facture_{commande.IdCommande:D6}.pdf");
         }
 
         private string GenerateTrackingNumber()
         {
             return $"TRK{DateTime.Now:yyyyMMddHHmmss}{new Random().Next(1000, 9999)}";
-        }
-
-        private byte[] GenerateInvoicePDF(Commande commande)
-        {
-            // Implémentation simplifiée - utilisez iTextSharp ou QuestPDF pour une vraie facture
-            var html = $@"
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset='utf-8'>
-    <title>Facture #{commande.IdCommande}</title>
-    <style>
-        body {{ font-family: Arial, sans-serif; margin: 40px; }}
-        .header {{ text-align: center; margin-bottom: 30px; }}
-        .info {{ margin-bottom: 20px; }}
-        table {{ width: 100%; border-collapse: collapse; margin-top: 20px; }}
-        th, td {{ border: 1px solid #ddd; padding: 8px; text-align: left; }}
-        th {{ background-color: #f2f2f2; }}
-        .total {{ text-align: right; font-weight: bold; font-size: 18px; margin-top: 20px; }}
-    </style>
-</head>
-<body>
-    <div class='header'>
-        <h1>FACTURE</h1>
-        <p>N° {commande.IdCommande}</p>
-        <p>Date: {commande.DateCommande:dd/MM/yyyy}</p>
-    </div>
-    
-    <div class='info'>
-        <h3>Client:</h3>
-        <p>{commande.Utilisateur.Prenom} {commande.Utilisateur.Nom}</p>
-        <p>{commande.Utilisateur.Email}</p>
-        <p>{commande.Utilisateur.Telephone}</p>
-    </div>
-
-    <div class='info'>
-        <h3>Adresse de livraison:</h3>
-        <p>{commande.AdresseLivraisonSnapshot}</p>
-    </div>
-
-    <table>
-        <tr>
-            <th>Produit</th>
-            <th>Quantité</th>
-            <th>Prix unitaire</th>
-            <th>Total</th>
-        </tr>";
-
-            foreach (var ligne in commande.Lignes)
-            {
-                html += $@"
-        <tr>
-            <td>{ligne.Variante.Produit.Nom}</td>
-            <td>{ligne.Quantite}</td>
-            <td>{ligne.PrixUnitaire:C}</td>
-            <td>{(ligne.PrixUnitaire * ligne.Quantite):C}</td>
-        </tr>";
-            }
-
-            html += $@"
-        <tr>
-            <td colspan='3' style='text-align: right;'><strong>Frais de livraison:</strong></td>
-            <td>{commande.FraisLivraison:C}</td>
-        </tr>
-        <tr>
-            <td colspan='3' style='text-align: right;'><strong>TOTAL TTC:</strong></td>
-            <td><strong>{commande.MontantTotal:C}</strong></td>
-        </tr>
-    </table>
-
-    <div class='total'>
-        <p>Numéro de suivi: {commande.NumeroSuivi}</p>
-        <p>Mode de livraison: {commande.ModeLivraison?.Nom}</p>
-    </div>
-</body>
-</html>";
-
-            // Convertir HTML en PDF (nécessite une bibliothèque comme iTextSharp ou DinkToPdf)
-            // Pour l'instant, retourne le HTML encodé en bytes
-            return System.Text.Encoding.UTF8.GetBytes(html);
         }
     }
 }

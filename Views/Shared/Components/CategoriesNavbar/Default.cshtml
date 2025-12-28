@@ -1,0 +1,30 @@
+@model IEnumerable<ECommerceApp.Models.Categorie>
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="navbarCategoriesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        Catégories
+    </a>
+    <ul class="dropdown-menu shadow border-0" aria-labelledby="navbarCategoriesDropdown">
+        <li><a class="dropdown-item fw-bold text-primary" asp-controller="Categories" asp-action="Index"><i class="fas fa-th-large me-2"></i>Voir toutes les catégories</a></li>
+        <li><hr class="dropdown-divider"></li>
+        @foreach (var category in Model)
+        {
+            <li>
+                <a class="dropdown-item fw-bold" asp-controller="Produits" asp-action="Index" asp-route-categoryId="@category.IdCategorie">
+                    @category.Nom
+                </a>
+            </li>
+            @if (category.SousCategories != null && category.SousCategories.Any())
+            {
+                @foreach (var sub in category.SousCategories)
+                {
+                    <li>
+                        <a class="dropdown-item ps-4 small" asp-controller="Produits" asp-action="Index" asp-route-categoryId="@sub.IdCategorie">
+                            <i class="fas fa-chevron-right me-1 opacity-50" style="font-size: 0.7rem;"></i> @sub.Nom
+                        </a>
+                    </li>
+                }
+            }
+        }
+    </ul>
+</li>

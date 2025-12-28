@@ -1,0 +1,221 @@
+@* Chatbot Flottant NatureAssistant *@
+<div id="chatbot-wrapper" style="position: fixed; bottom: 30px; right: 30px; z-index: 1050; font-family: 'Outfit', sans-serif;">
+    <!-- Bouton Toggle Chat avec effet AI -->
+    <button id="chatbot-toggle" class="btn rounded-circle shadow-lg d-flex align-items-center justify-content-center position-relative" 
+            style="width: 60px; height: 60px; background: linear-gradient(135deg, #7E9F70 0%, #5C8050 100%); border: none; transition: all 0.3s ease;">
+        <i class="fas fa-robot fs-3 text-white"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+            AI
+        </span>
+    </button>
+
+    <!-- Fenêtre de Chat -->
+    <div id="chatbot-window" class="card border-0 shadow-lg" 
+         style="position: absolute; bottom: 80px; right: 0; width: 350px; border-radius: 20px; overflow: hidden; display: none; transform-origin: bottom right;">
+        
+        <!-- En-tête -->
+        <div class="card-header border-0 py-3" style="background: linear-gradient(135deg, #7E9F70 0%, #5C8050 100%); color: white;">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-25 rounded-circle p-2 me-2 position-relative">
+                        <i class="fas fa-robot text-white"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle" style="width: 10px; height: 10px;">
+                            <span class="visually-hidden">En ligne</span>
+                        </span>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold d-flex align-items-center">
+                            NatureAssistant
+                            <span class="badge bg-white bg-opacity-25 ms-2" style="font-size: 0.6rem; font-weight: normal;">AI</span>
+                        </h6>
+                        <small class="opacity-75">Propulsé par Llama 3.3</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" id="chatbot-close" style="font-size: 0.8rem;"></button>
+            </div>
+        </div>
+
+        <!-- Zone de Messages -->
+        <div id="chatbot-messages" class="card-body p-3" style="height: 350px; overflow-y: auto; background-color: #f8f9fa;">
+            <div class="text-center mb-4 mt-2">
+                <small class="text-muted px-3 py-1 bg-white rounded-pill shadow-sm">Aujourd'hui</small>
+            </div>
+            
+            <div class="message-bot mb-3 d-flex align-items-start">
+                <div class="me-2">
+                    <div class="bg-gradient rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: linear-gradient(135deg, #7E9F70 0%, #5C8050 100%);">
+                        <i class="fas fa-robot text-white" style="font-size: 0.8rem;"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-3 rounded-4 shadow-sm border" style="border-bottom-left-radius: 4px !important; max-width: 75%;">
+                    Bonjour ! Je suis l'assistant IA de NatureMarket. Comment puis-je vous aider aujourd'hui ? 🌿
+                </div>
+            </div>
+        </div>
+
+        <!-- Zone de Saisie -->
+        <div class="card-footer bg-white border-0 p-3 pt-0">
+            <div class="input-group bg-light rounded-pill p-1 border">
+                <input type="text" id="chatbot-input" class="form-control border-0 bg-transparent ps-3 py-2 shadow-none" placeholder="Posez votre question...">
+                <button id="chatbot-send" class="btn rounded-circle p-0" style="width: 35px; height: 35px; background-color: #7E9F70; border: none;">
+                    <i class="fas fa-paper-plane small text-white"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #chatbot-window.active {
+        display: block !important;
+        animation: chatbotFadeIn 0.3s ease-out;
+    }
+    
+    @@keyframes chatbotFadeIn {
+        from { opacity: 0; transform: scale(0.9) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    #chatbot-toggle:hover {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 8px 25px rgba(126, 159, 112, 0.4) !important;
+    }
+
+    #chatbot-toggle .badge {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); }
+        50% { transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    .message-user {
+        justify-content: flex-end;
+    }
+    
+    .message-user .content {
+        background-color: #7E9F70;
+        color: white;
+        border-bottom-right-radius: 4px !important;
+    }
+
+    .typing-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .typing-indicator span {
+        height: 8px;
+        width: 8px;
+        background-color: #9E9E9E;
+        border-radius: 50%;
+        opacity: 0.4;
+        animation: blink 1s infinite;
+    }
+
+    .typing-indicator span:nth-of-type(1) { animation-delay: 0.3333s; }
+    .typing-indicator span:nth-of-type(2) { animation-delay: 0.6666s; }
+    .typing-indicator span:nth-of-type(3) { animation-delay: 0.9999s; }
+    
+    @@keyframes blink { 50% { opacity: 1; } }
+
+    #chatbot-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #chatbot-messages::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    #chatbot-messages::-webkit-scrollbar-thumb {
+        background: #7E9F70;
+        border-radius: 10px;
+    }
+
+    #chatbot-messages::-webkit-scrollbar-thumb:hover {
+        background: #5C8050;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggle = document.getElementById('chatbot-toggle');
+        const chatWindow = document.getElementById('chatbot-window');
+        const close = document.getElementById('chatbot-close');
+        const input = document.getElementById('chatbot-input');
+        const send = document.getElementById('chatbot-send');
+        const messagesArea = document.getElementById('chatbot-messages');
+
+        // Ouvrir/Fermer le chat
+        toggle.onclick = () => chatWindow.classList.toggle('active');
+        close.onclick = () => chatWindow.classList.remove('active');
+
+        // Ajouter un message à la conversation
+        function addMessage(text, isUser = false) {
+            const div = document.createElement('div');
+            div.className = isUser ? 'message-user mb-3 d-flex align-items-end justify-content-end' : 'message-bot mb-3 d-flex align-items-start';
+            
+            if (isUser) {
+                div.innerHTML = `<div class="p-3 rounded-4 shadow-sm" style="border-bottom-right-radius: 4px !important; background-color: #7E9F70; color: white; max-width: 75%; font-size: 0.9rem;">${text}</div>`;
+            } else {
+                div.innerHTML = `
+                    <div class="me-2">
+                        <div class="bg-gradient rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: linear-gradient(135deg, #7E9F70 0%, #5C8050 100%);">
+                            <i class="fas fa-robot text-white" style="font-size: 0.8rem;"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-4 shadow-sm border" style="border-bottom-left-radius: 4px !important; max-width: 75%; font-size: 0.9rem;">${text}</div>
+                `;
+            }
+            
+            messagesArea.appendChild(div);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // Envoyer un message
+        async function handleSend() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            addMessage(text, true);
+
+            // Indicateur de saisie
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message-bot mb-3 d-flex align-items-start typing-box';
+            typingDiv.innerHTML = `
+                <div class="me-2">
+                    <div class="bg-gradient rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: linear-gradient(135deg, #7E9F70 0%, #5C8050 100%);">
+                        <i class="fas fa-robot text-white" style="font-size: 0.8rem;"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-3 rounded-4 shadow-sm border" style="border-bottom-left-radius: 4px !important;">
+                    <div class="typing-indicator"><span></span><span></span><span></span></div>
+                </div>
+            `;
+            messagesArea.appendChild(typingDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+
+            try {
+                const response = await fetch('/ChatBot/Ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await response.json();
+                
+                messagesArea.removeChild(typingDiv);
+                addMessage(data.reply || "Désolé, je rencontre une difficulté technique.");
+            } catch (error) {
+                messagesArea.removeChild(typingDiv);
+                addMessage("Erreur de connexion. Veuillez vérifier que la clé API est configurée.");
+            }
+        }
+
+        send.onclick = handleSend;
+        input.onkeypress = (e) => { if (e.key === 'Enter') handleSend(); };
+    });
+</script>

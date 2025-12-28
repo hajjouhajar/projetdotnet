@@ -1,0 +1,158 @@
+@model ECommerceApp.Models.Utilisateur
+
+@{
+    ViewData["Title"] = "Détails du client";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 text-gray-800"><i class="fas fa-user-circle me-2"></i>Détails du client</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Profile Card -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px; color: var(--primary-brown); font-size: 2.5rem; font-weight: bold;">
+                        @Model.Prenom.Substring(0,1).ToUpper()@Model.Nom.Substring(0,1).ToUpper()
+                    </div>
+                    <h4 class="mb-0 text-white">@Model.Prenom @Model.Nom</h4>
+                    <span class="badge bg-warning text-dark mt-2">@Model.Role</span>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small fw-bold text-uppercase">Email</label>
+                        <p class="mb-0 fw-bold">@Model.Email</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small fw-bold text-uppercase">Téléphone</label>
+                        <p class="mb-0">@(string.IsNullOrEmpty(Model.Telephone) ? "Non renseigné" : Model.Telephone)</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small fw-bold text-uppercase">Inscrit le</label>
+                        <p class="mb-0">@Model.DateCreation.ToString("dd/MM/yyyy")</p>
+                    </div>
+                    <hr>
+                    <div class="d-grid gap-2">
+                         <!-- Placeholder buttons for future actions -->
+                        <button class="btn btn-outline-danger btn-sm" disabled><i class="fas fa-ban me-2"></i>Désactiver le compte</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow border-0 mt-4">
+                <div class="card-header bg-success text-white">
+                     <h6 class="m-0 fw-bold"><i class="fas fa-chart-pie me-2"></i>Statistiques</h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="row">
+                        <div class="col-6 border-end">
+                            <h3 class="fw-bold text-primary">@Model.Commandes.Count</h3>
+                            <small class="text-muted">Commandes</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="fw-bold text-success">@Model.Commandes.Sum(c => c.MontantTotal).ToString("N0") €</h3>
+                            <small class="text-muted">Total Dépensé</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Tabs -->
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-white p-0 border-bottom-0">
+                    <ul class="nav nav-tabs" id="clientTabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active fw-bold py-3 px-4" id="address-tab" data-bs-toggle="tab" href="#adresses" role="tab">
+                                <i class="fas fa-map-marker-alt me-2"></i>Adresses (@Model.Adresses.Count)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold py-3 px-4" id="orders-tab" data-bs-toggle="tab" href="#commandes" role="tab">
+                                <i class="fas fa-shopping-bag me-2"></i>Commandes (@Model.Commandes.Count)
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="clientTabsContent">
+                        <!-- Addresses Tab -->
+                        <div class="tab-pane fade show active" id="adresses" role="tabpanel">
+                            @if (Model.Adresses.Any())
+                            {
+                                <div class="row">
+                                    @foreach (var addr in Model.Adresses)
+                                    {
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card h-100 border-start border-4 border-primary bg-light">
+                                                <div class="card-body">
+                                                    @if(addr.EstDefaut) { <span class="badge bg-success mb-2">Par défaut</span> }
+                                                    <h6 class="fw-bold">@addr.Rue</h6>
+                                                    <p class="mb-0">@addr.CodePostal @addr.Ville</p>
+                                                    <small class="text-muted">@addr.Pays</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted text-center py-4">Aucune adresse enregistrée.</p>
+                            }
+                        </div>
+
+                        <!-- Orders Tab -->
+                        <div class="tab-pane fade" id="commandes" role="tabpanel">
+                             @if (Model.Commandes.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Réf</th>
+                                                <th>Date</th>
+                                                <th>Montant</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var cmd in Model.Commandes.OrderByDescending(c => c.DateCommande))
+                                            {
+                                                <tr>
+                                                    <td class="fw-bold">#@cmd.IdCommande</td>
+                                                    <td>@cmd.DateCommande.ToString("dd/MM/yyyy")</td>
+                                                    <td class="fw-bold text-success">@cmd.MontantTotal.ToString("C")</td>
+                                                    <td>
+                                                        <span class="badge @(cmd.Statut == "Livree" ? "bg-success" : "bg-warning")">
+                                                            @cmd.Statut
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary rounded-circle"><i class="fas fa-eye"></i></button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted text-center py-4">Aucune commande passée.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

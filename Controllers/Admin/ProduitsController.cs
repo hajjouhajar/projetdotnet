@@ -8,6 +8,7 @@ using ECommerceApp.ViewModels;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ECommerceApp.Controllers.Admin
 {
@@ -44,8 +45,8 @@ namespace ECommerceApp.Controllers.Admin
 
         public async Task<IActionResult> Create()
         {
-            ViewBag.Categories = await _context.Categories.ToListAsync();
-            return View(new AdminProduitViewModel());
+            ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "IdCategorie", "Nom");
+            return View();
         }
 
         [HttpPost]
@@ -54,7 +55,7 @@ namespace ECommerceApp.Controllers.Admin
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.Categories = await _context.Categories.ToListAsync();
+                ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "IdCategorie", "Nom");
                 return View(model);
             }
 
@@ -62,7 +63,6 @@ namespace ECommerceApp.Controllers.Admin
             {
                 Nom = model.Nom,
                 Description = model.Description,
-                Marque = model.Marque,
                 PrixBase = model.PrixBase,
                 IdCategorie = model.IdCategorie,
                 EstMisEnAvant = model.EstMisEnAvant,
@@ -92,6 +92,7 @@ namespace ECommerceApp.Controllers.Admin
         {
             var produit = await _context.Produits
                 .Include(p => p.Variantes)
+                .Include(p => p.Images)
                 .FirstOrDefaultAsync(p => p.IdProduit == id);
 
             if (produit == null) return NotFound();
@@ -101,15 +102,14 @@ namespace ECommerceApp.Controllers.Admin
                 IdProduit = produit.IdProduit,
                 Nom = produit.Nom,
                 Description = produit.Description,
-                Marque = produit.Marque,
                 PrixBase = produit.PrixBase,
                 IdCategorie = produit.IdCategorie,
                 EstMisEnAvant = produit.EstMisEnAvant,
                 QuantiteStock = produit.Variantes.FirstOrDefault()?.QuantiteStock ?? 0
             };
 
-            ViewBag.Categories = await _context.Categories.ToListAsync();
-            return View(model);
+            ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "IdCategorie", "Nom");
+            return View(produit);
         }
 
         [HttpPost]
@@ -118,7 +118,7 @@ namespace ECommerceApp.Controllers.Admin
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.Categories = await _context.Categories.ToListAsync();
+                ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "IdCategorie", "Nom");
                 return View(model);
             }
 
@@ -130,7 +130,6 @@ namespace ECommerceApp.Controllers.Admin
 
             produit.Nom = model.Nom;
             produit.Description = model.Description;
-            produit.Marque = model.Marque;
             produit.PrixBase = model.PrixBase;
             produit.IdCategorie = model.IdCategorie;
             produit.EstMisEnAvant = model.EstMisEnAvant;

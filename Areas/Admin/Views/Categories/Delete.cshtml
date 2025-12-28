@@ -1,0 +1,63 @@
+@model ECommerceApp.Models.Categorie
+
+@{
+    ViewData["Title"] = "Supprimer";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-dark fw-bold mb-0">
+                    <i class="fas fa-trash-alt text-danger me-2"></i>Supprimer la Catégorie
+                </h2>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i>Retour
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Confirmation de suppression</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="lead mb-4 text-center">Êtes-vous sûr de vouloir supprimer cette catégorie ? Cette action est irréversible.</p>
+                    
+                    <div class="bg-light p-4 rounded-3 mb-4 border shadow-sm">
+                        <dl class="row mb-0 align-items-center">
+                            <dt class="col-sm-4 fw-bold text-uppercase small text-muted">Nom de catégorie</dt>
+                            <dd class="col-sm-8 text-primary fw-bold fs-5 mb-3 mb-sm-0">@Model.Nom</dd>
+                            
+                            <hr class="my-3 opacity-10 d-none d-sm-block w-100">
+                            
+                            <dt class="col-sm-4 fw-bold text-uppercase small text-muted">Description</dt>
+                            <dd class="col-sm-8 text-muted">@(string.IsNullOrEmpty(Model.Description) ? "Aucune description fournie" : Model.Description)</dd>
+                            
+                            <hr class="my-3 opacity-10 d-none d-sm-block w-100">
+                            
+                            <dt class="col-sm-4 fw-bold text-uppercase small text-muted">Catégorie Parente</dt>
+                            <dd class="col-sm-8">
+                                @if(Model.CategorieParent != null) {
+                                    <span class="badge bg-white text-dark border shadow-xs">@Model.CategorieParent.Nom</span>
+                                } else {
+                                    <span class="text-muted italic small">Aucun parent</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                    
+                    <form asp-action="Delete" asp-route-id="@Model.IdCategorie" class="text-center">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="IdCategorie" />
+                        <div class="d-grid shadow">
+                            <button type="submit" class="btn btn-danger btn-lg py-3 rounded-pill">
+                                <i class="fas fa-trash-alt me-2"></i>Confirmer la suppression définitive
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

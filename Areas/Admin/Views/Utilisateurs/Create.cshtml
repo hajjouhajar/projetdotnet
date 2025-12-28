@@ -1,0 +1,105 @@
+﻿@model ECommerceApp.Models.Utilisateur
+@{
+    ViewData["Title"] = "Créer un utilisateur";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Créer un nouvel utilisateur</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="Create" asp-controller="Utilisateurs" asp-area="Admin">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <!-- Prénom -->
+                            <div class="col-md-6 mb-3">
+                                <label for="Prenom" class="form-label">
+                                    Prénom <span class="text-danger">*</span>
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="Prenom"
+                                       name="Prenom"
+                                       required
+                                       placeholder="Entrez le prénom">
+                            </div>
+
+                            <!-- Nom -->
+                            <div class="col-md-6 mb-3">
+                                <label for="Nom" class="form-label">
+                                    Nom <span class="text-danger">*</span>
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="Nom"
+                                       name="Nom"
+                                       required
+                                       placeholder="Entrez le nom">
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="Email" class="form-label">
+                                Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email"
+                                   class="form-control"
+                                   id="Email"
+                                   name="Email"
+                                   required
+                                   placeholder="exemple@domaine.com">
+                        </div>
+
+                        <!-- Téléphone -->
+                        <div class="mb-3">
+                            <label for="Telephone" class="form-label">
+                                Téléphone
+                            </label>
+                            <input type="tel"
+                                   class="form-control"
+                                   id="Telephone"
+                                   name="Telephone"
+                                   placeholder="+212 6XX XXX XXX">
+                        </div>
+
+                        <!-- Rôle -->
+                        <div class="mb-3">
+                            <label for="Role" class="form-label">
+                                Rôle <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="Role" name="Role" required>
+                                <option value="Client" selected="@(true)">Client</option>
+                                <option value="Admin">Administrateur</option>
+                            </select>
+                            <small class="form-text text-muted">
+                                Le mot de passe par défaut sera: <strong>Password123</strong>
+                            </small>
+                        </div>
+
+                        <hr>
+
+                        <div class="alert alert-info">
+                            <strong>Note:</strong> L'utilisateur recevra un mot de passe par défaut
+                            (<code>Password123</code>) qu'il devra changer lors de sa première connexion.
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="/Admin/Utilisateurs/Index" class="btn btn-secondary">
+                                Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                Créer l'utilisateur
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

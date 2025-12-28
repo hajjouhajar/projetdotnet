@@ -1,15 +1,16 @@
 @model ECommerceApp.Models.Commande
 @{
-    ViewData["Title"] = $"Commande #{Model.IdCommande} - DÈtails";
+    ViewData["Title"] = $"Commande #{Model.IdCommande} - D√©tails";
     var statuts = ViewBag.Statuts as List<string> ?? new List<string> { "EnAttente", "Validee", "EnPreparation", "Expediee", "Livree", "Annulee" };
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>DÈtails de la commande <small class="text-muted">#@Model.IdCommande</small></h2>
+        <h2>D√©tails de la commande <small class="text-muted">#@Model.IdCommande</small></h2>
         <div>
-            <a asp-area="Admin" asp-controller="Commandes" asp-action="ImprimerBordereau" asp-route-id="@Model.IdCommande" class="btn btn-outline-primary me-2">Imprimer bordereau</a>
-            <a asp-controller="Checkout" asp-action="TelechargerFacture" asp-route-id="@Model.IdCommande" class="btn btn-outline-secondary">TÈlÈcharger facture</a>
+            <a href="/Admin/Commandes/Facture/@Model.IdCommande" class="btn btn-outline-secondary" download>
+                <i class="fas fa-file-invoice me-2"></i> Facture (PDF)
+            </a>
         </div>
     </div>
 
@@ -24,27 +25,27 @@
 
     <div class="row">
         <div class="col-md-8">
-            <div class="card mb-3">
+            <div class="card mb-3 border-0 shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">Informations client</h5>
+                    <h5 class="card-title fw-bold">Informations client</h5>
                     <p><strong>@Model.Utilisateur.Prenom @Model.Utilisateur.Nom</strong></p>
                     <p>@Model.Utilisateur.Email - @Model.Utilisateur.Telephone</p>
 
-                    <h5 class="card-title mt-4">Adresse de livraison</h5>
+                    <h5 class="card-title mt-4 fw-bold">Adresse de livraison</h5>
                     <p>@Model.AdresseLivraisonSnapshot</p>
                     <p><strong>Mode livraison:</strong> @Model.ModeLivraison?.Nom</p>
                 </div>
             </div>
 
-            <div class="card mb-3">
+            <div class="card mb-3 border-0 shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">Lignes de commande</h5>
+                    <h5 class="card-title fw-bold">Lignes de commande</h5>
                     <table class="table">
                         <thead>
                             <tr>
                                 <th>Produit</th>
                                 <th>SKU</th>
-                                <th>QtÈ</th>
+                                <th>Qt√©</th>
                                 <th>PU</th>
                                 <th>Total</th>
                             </tr>
@@ -55,14 +56,19 @@
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center">
-                                            <img src="@(ligne.Variante.Produit.Images.FirstOrDefault()?.UrlImage ?? "/images/default-product.jpg")" alt="" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-right:12px;" />
+                                            @{
+                                                var firstImage = ligne.Variante.Produit.Images.FirstOrDefault();
+                                                var imgPath = firstImage?.UrlImage ?? "/images/default-product.jpg";
+                                                if (!imgPath.StartsWith("/") && !imgPath.StartsWith("http")) imgPath = "/" + imgPath;
+                                            }
+                                            <img src="@imgPath" alt="" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-right:12px;" />
                                             <div>@ligne.Variante.Produit.Nom</div>
                                         </div>
                                     </td>
                                     <td>@ligne.Variante.CodeSKU</td>
                                     <td>@ligne.Quantite</td>
                                     <td>@ligne.PrixUnitaire.ToString("N2") DH</td>
-                                    <td>@(ligne.PrixUnitaire * ligne.Quantite).ToString("N2") DH</td>
+                                    <td>@((ligne.PrixUnitaire * ligne.Quantite).ToString("N2")) DH</td>
                                 </tr>
                             }
                         </tbody>
@@ -77,29 +83,48 @@
         </div>
 
         <div class="col-md-4">
-            <div class="card mb-3">
+            <!-- Nouveau bloc Bordereau -->
+            <div class="card mb-3 border-0 shadow-sm border-start border-primary border-5">
                 <div class="card-body">
-                    <h5 class="card-title">Statut de la commande</h5>
+                    <h5 class="card-title fw-bold mb-3 text-primary">
+                        <i class="fas fa-shipping-fast me-2"></i>Bordereau de Livraison
+                    </h5>
+                    <p class="small text-muted mb-3">Saisissez le nom du livreur avant de g√©n√©rer le document.</p>
+                    
+                    <form action="/Admin/Commandes/Bordereau" method="get">
+                        <input type="hidden" name="id" value="@Model.IdCommande" />
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Nom du livreur / Technicien</label>
+                            <input type="text" name="nomLivreur" class="form-control" placeholder="Ex: Livreur express, Transporteur..." required />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                            <i class="fas fa-print me-2"></i> Pr√©parer le Bordereau
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-3 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">Statut de la commande</h5>
 
                     <form id="formChangerStatut" method="post" action="@Url.Action("ChangerStatut","Commandes", new { area = "Admin" })">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@Model.IdCommande" />
 
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
-
                         <div class="mb-3">
-                            <label for="nouveauStatut" class="form-label">Statut</label>
+                            <label for="nouveauStatut" class="form-label small">Modifier le statut</label>
                             <select class="form-select" id="nouveauStatut" name="nouveauStatut">
                                 @foreach (var s in statuts)
                                 {
                                     var label = s switch
                                     {
                                         "EnAttente" => "En attente",
-                                        "Validee" => "ValidÈe",
-                                        "EnPreparation" => "En prÈparation",
-                                        "Expediee" => "ExpÈdiÈe",
-                                        "Livree" => "LivrÈe",
-                                        "Annulee" => "AnnulÈe",
+                                        "Validee" => "Valid√©e",
+                                        "EnPreparation" => "En pr√©paration",
+                                        "Expediee" => "Exp√©di√©e",
+                                        "Livree" => "Livr√©e",
+                                        "Annulee" => "Annul√©e",
                                         _ => s
                                     };
 
@@ -115,25 +140,25 @@
                             </select>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100">Mettre ‡ jour le statut</button>
+                        <button type="submit" class="btn btn-outline-primary w-100">Mettre √† jour</button>
                     </form>
 
                     <hr />
 
-                    <h5 class="card-title mt-3">NumÈro de suivi</h5>
+                    <h5 class="card-title fw-bold mt-3">Num√©ro de suivi</h5>
                     <form method="post" action="@Url.Action("MettreAJourSuivi","Commandes", new { area = "Admin" })">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@Model.IdCommande" />
                         <div class="input-group mb-3">
-                            <input type="text" name="numeroSuivi" value="@Model.NumeroSuivi" class="form-control" placeholder="NumÈro de suivi" />
-                            <button class="btn btn-outline-secondary" type="submit">Enregistrer</button>
+                            <input type="text" name="numeroSuivi" value="@Model.NumeroSuivi" class="form-control" placeholder="Num√©ro de suivi" />
+                            <button class="btn btn-outline-secondary" type="submit">OK</button>
                         </div>
                     </form>
 
                     <hr />
-                    <h6 class="text-muted">Informations</h6>
-                    <p><strong>CrÈÈe le:</strong> @Model.DateCommande.ToString("dd/MM/yyyy HH:mm")</p>
-                    <p><strong>Mode livraison:</strong> @Model.ModeLivraison?.Nom</p>
+                    <h6 class="text-muted small fw-bold text-uppercase">Informations</h6>
+                    <p class="mb-1"><strong>Cr√©√©e le:</strong> @Model.DateCommande.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p class="mb-0"><strong>Livraison:</strong> @Model.ModeLivraison?.Nom</p>
 
                 </div>
             </div>
@@ -144,24 +169,13 @@
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Auto-close alerts
-            var alertEl = document.querySelector('.alert');
-            if (alertEl) {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                setTimeout(function () {
-                    alertEl.style.transition = 'opacity 0.4s ease';
-                    alertEl.style.opacity = '0';
-                    setTimeout(function () { if (alertEl && alertEl.parentNode) alertEl.parentNode.removeChild(alertEl); }, 500);
-                }, 3500);
-            }
-
-            // Confirmation when setting status to Annulee
+            // Confirmation d'annulation
             var statutForm = document.getElementById('formChangerStatut');
             if (statutForm) {
                 statutForm.addEventListener('submit', function (e) {
                     var sel = document.getElementById('nouveauStatut');
                     if (sel && sel.value === 'Annulee') {
-                        if (!confirm('Confirmer l\'annulation de la commande ? Cette action remettra les produits en stock.')) {
+                        if (!confirm('Confirmer l\'annulation de la commande ?')) {
                             e.preventDefault();
                         }
                     }

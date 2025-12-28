@@ -17,12 +17,9 @@ body {
   background-color: var(--dark-brown);
   min-height: 100vh;
   padding: 30px 0;
-  position: fixed;
-  width: 250px;
-  top: 56px; /* below navbar */
   overflow: auto;
 }
-
+鼓
 .sidebar-brand {
   color: var(--primary-amber);
   font-size: 1.8rem;
@@ -58,7 +55,7 @@ body {
 
 .sidebar-menu i { width: 25px; margin-right: 10px; }
 
-.main-content { margin-left: 270px; padding: 30px; }
+.main-content { padding: 30px; }
 
 .admin-header { background: white; padding: 20px 30px; border-radius: 8px; box-shadow: 0 3px 15px rgba(0,0,0,0.05); margin-bottom: 20px; display:flex; justify-content: space-between; align-items:center; }
 

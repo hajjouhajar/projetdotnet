@@ -1,158 +1,210 @@
-@model List<Produit>
+@model ECommerceApp.ViewModels.ProductListViewModel
 @{
-    ViewData["Title"] = "Gestion des Produits";
+    ViewData["Title"] = "Catalogue";
 }
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"]</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-amber: #D4A650;
-            --secondary-green: #8B9B6E;
-            --accent-gold: #B8860B;
-            --light-cream: #F5F1E8;
-            --dark-brown: #5C4A33;
-        }
+<div class="container-fluid py-5">
+    <div class="row g-4">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm p-4 sticky-top" style="top: 100px; border-radius: 16px;">
+                <h4 class="mb-4 fw-bold text-primary-brown"><i class="fas fa-filter me-2 text-primary"></i>Filtres</h4>
+                
+                <form method="get" asp-action="Index">
+                    <input type="hidden" name="searchString" value="@Model.CurrentSearchString" />
 
-        body {
-            background-color: var(--light-cream);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+                    <!-- Search Mobile (Visible only on small screens if needed, but we have main search below) -->
+                    
+                    <!-- Categories -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase text-muted ls-1">Catégories</label>
+                        <select name="categoryId" class="form-select rounded-pill border-0 bg-light py-2" onchange="this.form.submit()">
+                            <option value="">Toutes les catégories</option>
+                            @foreach (var cat in Model.Categories.Where(c => c.IdCategorieParent == null))
+                            {
+                                <option value="@cat.IdCategorie" selected="@(Model.CurrentCategoryId == cat.IdCategorie)">@cat.Nom</option>
+                                @foreach (var sub in Model.Categories.Where(s => s.IdCategorieParent == cat.IdCategorie))
+                                {
+                                     <option value="@sub.IdCategorie" selected="@(Model.CurrentCategoryId == sub.IdCategorie)">— @sub.Nom</option>
+                                }
+                            }
+                        </select>
+                    </div>
 
-        .admin-header {
-            background: white;
-            padding: 20px 30px;
-            border-radius: 15px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+                    <!-- Prix -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase text-muted ls-1">Prix (€)</label>
+                        <div class="d-flex gap-2">
+                             <input type="number" name="minPrice" class="form-control rounded-pill bg-light border-0" placeholder="Min" value="@Model.CurrentMinPrice" step="10">
+                             <input type="number" name="maxPrice" class="form-control rounded-pill bg-light border-0" placeholder="Max" value="@Model.CurrentMaxPrice" step="10">
+                        </div>
+                    </div>
 
-        .content-card {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
-        }
+                    <!-- Marques -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-uppercase text-muted ls-1">Marque</label>
+                        <select name="brand" class="form-select rounded-pill border-0 bg-light py-2">
+                            <option value="">Toutes les marques</option>
+                            @foreach (var brand in Model.Marques)
+                            {
+                                <option value="@brand" selected="@(Model.CurrentBrand == brand)">@brand</option>
+                            }
+                        </select>
+                    </div>
 
-        .btn-admin {
-            background-color: var(--primary-amber);
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            text-decoration: none;
-            transition: all 0.3s;
-        }
+                    <!-- Disponibilité -->
+                    <div class="form-check form-switch mb-4 ps-5"> <!-- ps-5 to offset switch margin -->
+                        <input class="form-check-input ms-n5" type="checkbox" name="inStock" value="true" id="inStockCheck" checked="@Model.CurrentInStock" style="transform: scale(1.3);">
+                        <label class="form-check-label fw-medium ms-2" for="inStockCheck">
+                            En stock uniquement
+                        </label>
+                    </div>
 
-        .btn-admin:hover {
-            background-color: var(--accent-gold);
-            color: white;
-        }
-
-        .table-custom {
-            width: 100%;
-        }
-
-        .table-custom th {
-            background-color: var(--light-cream);
-            color: var(--dark-brown);
-            font-weight: 600;
-            padding: 15px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container mt-4">
-        <div class="admin-header">
-            <h1><i class="fas fa-box"></i> Gestion des Produits</h1>
-            <a href="/Admin/Produits/Create" class="btn-admin">
-                <i class="fas fa-plus"></i> Nouveau Produit
-            </a>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary rounded-pill fw-bold shadow-sm">
+                            <i class="fas fa-check me-2"></i>Appliquer
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill border-0 bg-light text-muted">Réinitialiser</a>
+                    </div>
+                </form>
+            </div>
         </div>
 
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @TempData["SuccessMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Search Bar -->
+            <div class="card border-0 shadow-sm p-3 mb-5" style="border-radius: 50px;">
+                <form method="get" asp-action="Index" class="d-flex align-items-center position-relative w-100">
+                    <i class="fas fa-search text-muted ms-3 me-2 fs-5"></i>
+                    <input type="text" name="searchString" id="searchBox" class="form-control border-0 bg-transparent shadow-none fs-5" placeholder="Rechercher un produit, une marque..." value="@Model.CurrentSearchString" autocomplete="off">
+                    <button class="btn btn-primary rounded-pill px-4 ms-2" type="submit">Chercher</button>
+                    <!-- Suggestions Dropdown -->
+                    <ul id="suggestionsList" class="list-group position-absolute w-100 start-0 shadow border-0 rounded-3 overflow-hidden" style="top: 120%; z-index: 1000; display:none;"></ul>
+                </form>
             </div>
-        }
 
-        <div class="content-card">
-            <table class="table table-custom">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nom</th>
-                        <th>Catégorie</th>
-                        <th>Prix</th>
-                        <th>Stock</th>
-                        <th>Statut</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var produit in Model)
-                    {
-                        <tr>
-                            <td>@produit.IdProduit</td>
-                            <td>@produit.Nom</td>
-                            <td>@produit.Categorie?.Nom</td>
-                            <td>@produit.PrixBase.ToString("N2") DH</td>
-                            <td>@(produit.Variantes.FirstOrDefault()?.QuantiteStock ?? 0)</td>
-                            <td>
-                                @if (produit.EstSupprime)
-                                {
-                                    <span class="badge bg-danger">Supprimé</span>
+            <!-- Featured Header (if any products are featured) -->
+            @if(Model.Produits.Any(p => p.EstMisEnAvant)) {
+                <div class="d-flex align-items-center mb-4 text-primary-brown">
+                    <i class="fas fa-star text-warning me-2"></i>
+                    <h5 class="mb-0 fw-bold">Sélection du moment</h5>
+                </div>
+            }
+
+            <!-- Products Grid -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @foreach (var item in Model.Produits)
+                {
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm product-card position-relative" style="transition: transform 0.3s, box-shadow 0.3s; border-radius: 20px;">
+                            @if (item.EstMisEnAvant)
+                            {
+                                <div class="position-absolute top-0 end-0 m-3 px-3 py-1 bg-white bg-opacity-75 backdrop-blur rounded-pill shadow-sm text-primary fw-bold small">
+                                    <i class="fas fa-certificate me-1 text-warning"></i> Premium
+                                </div>
+                            }
+                            
+                            <!-- Image Container -->
+                            <div class="position-relative overflow-hidden p-3" style="height: 250px;">
+                                @{
+                                    var mainImage = item.Images.FirstOrDefault(i => i.EstPrincipale)?.UrlImage ?? "/images/no-image.png";
                                 }
-                                else if (produit.EstMisEnAvant)
-                                {
-                                    <span class="badge bg-success">Mis en avant</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">Normal</span>
-                                }
-                            </td>
-                            <td>
-                                <a href="/Admin/Produits/Edit/@produit.IdProduit" class="btn btn-sm btn-primary">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                @if (produit.EstSupprime)
-                                {
-                                    <form method="post" action="/Admin/Produits/Restore/@produit.IdProduit" style="display: inline;">
-                                        <button type="submit" class="btn btn-sm btn-success">
-                                            <i class="fas fa-undo"></i>
-                                        </button>
-                                    </form>
-                                }
-                                else
-                                {
-                                    <form method="post" action="/Admin/Produits/Delete/@produit.IdProduit" style="display: inline;" 
-                                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit?');">
-                                        <button type="submit" class="btn btn-sm btn-danger">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                                <img src="@mainImage" class="w-100 h-100 rounded-4" alt="@item.Nom" style="object-fit: cover; transition: transform 0.5s;">
+                            </div>
+
+                            <div class="card-body d-flex flex-column pt-0">
+                                <div class="mb-2">
+                                    <span class="badge bg-light text-muted fw-normal rounded-pill px-2">@item.Categorie.Nom</span>
+                                </div>
+                                <h5 class="card-title fw-bold text-dark mb-1">@item.Nom</h5>
+                                <p class="text-muted small mb-3">@item.Marque</p>
+                                
+                                <p class="card-text text-muted small flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    @item.Description
+                                </p>
+                                
+                                <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
+                                    <span class="h5 fw-bold text-primary mb-0">@item.PrixBase.ToString("C")</span>
+                                    <a asp-action="Details" asp-route-id="@item.IdProduit" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                        Voir <i class="fas fa-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (!Model.Produits.Any())
+            {
+                <div class="text-center py-5">
+                    <img src="/images/empty.svg" alt="" style="max-width: 200px; opacity: 0.5;" class="mb-3 d-none"> <!-- Placeholder if needed -->
+                    <h4 class="text-muted">Aucun résultat trouvé</h4>
+                    <p class="text-muted">Essayez de modifier vos filtres ou votre recherche.</p>
+                    <a asp-action="Index" class="btn btn-outline-primary rounded-pill mt-2">Voir tout le catalogue</a>
+                </div>
+            }
         </div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<style>
+    .ls-1 { letter-spacing: 1px; }
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+    }
+    .product-card:hover img {
+        transform: scale(1.05);
+    }
+    /* Backdrop blur utility if not in bootstrap */
+    .backdrop-blur { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+</style>
 
+@section Scripts {
+    <script>
+        // Auto-suggestion Script
+        const searchBox = document.getElementById('searchBox');
+        const suggestionsList = document.getElementById('suggestionsList');
+
+        searchBox.addEventListener('input', async function() {
+            const term = this.value;
+            if (term.length < 2) {
+                suggestionsList.style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/Produits/SearchSuggestions?term=${term}`);
+                const suggestions = await response.json();
+
+                suggestionsList.innerHTML = '';
+                if (suggestions.length > 0) {
+                    suggestions.forEach(s => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item list-group-item-action cursor-pointer border-0 px-3 py-2';
+                        li.innerHTML = `<i class="fas fa-search text-muted me-2 small"></i>${s}`;
+                        li.onclick = () => {
+                            searchBox.value = s;
+                            suggestionsList.style.display = 'none';
+                            searchBox.form.submit();
+                        };
+                        suggestionsList.appendChild(li);
+                    });
+                    suggestionsList.style.display = 'block';
+                } else {
+                    suggestionsList.style.display = 'none';
+                }
+            } catch (e) {
+                console.error("Error fetching suggestions", e);
+            }
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target !== searchBox && e.target !== suggestionsList) {
+                suggestionsList.style.display = 'none';
+            }
+        });
+    </script>
+}

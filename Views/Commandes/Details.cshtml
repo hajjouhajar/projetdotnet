@@ -1,0 +1,39 @@
+@model ECommerceApp.Models.Commande
+
+@{
+    ViewData["Title"] = "Détails de la commande";
+}
+
+<h1>Commande #@Model.IdCommande</h1>
+<div class="mb-3">
+    <strong>Date:</strong> @Model.DateCommande <br />
+    <strong>Statut:</strong> @Model.Statut
+</div>
+
+<h3>Articles</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Quantité</th>
+            <th>Prix Unitaire</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ligne in Model.Lignes)
+        {
+            <tr>
+                <td>@ligne.Variante.Produit.Nom (@ligne.Variante.Couleur / @ligne.Variante.Taille)</td>
+                <td>@ligne.Quantite</td>
+                <td>@ligne.PrixUnitaire.ToString("C")</td>
+                <td>
+                    @if (Model.Statut == "Livree")
+                    {
+                        <a asp-action="AddReview" asp-route-idProduit="@ligne.Variante.IdProduit" class="btn btn-sm btn-outline-primary">⭐ Noter ce produit</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

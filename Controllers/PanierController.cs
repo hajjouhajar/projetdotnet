@@ -1,9 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ECommerceApp.Data;
 using ECommerceApp.Models;
-using System.Linq;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace ECommerceApp.Controllers
 {
@@ -16,88 +19,133 @@ namespace ECommerceApp.Controllers
             _context = context;
         }
 
+        private async Task<Panier> GetPanierAsync()
+        {
+            Panier panier = null;
+
+            // 1. Check if user is logged in
+            if (User.Identity.IsAuthenticated)
+            {
+                var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (int.TryParse(userIdString, out int userId))
+                {
+                    panier = await _context.Paniers
+                        .Include(p => p.Articles).ThenInclude(a => a.Variante).ThenInclude(v => v.Produit).ThenInclude(pr => pr.Images)
+                        .FirstOrDefaultAsync(p => p.IdUtilisateur == userId);
+
+                    if (panier == null)
+                    {
+                        // Check if we have a cookie cart to link
+                        if (Request.Cookies.TryGetValue("NatureMarketCartId", out string cartIdStr) && int.TryParse(cartIdStr, out int cartId))
+                        {
+                            panier = await _context.Paniers
+                                .Include(p => p.Articles)
+                                .FirstOrDefaultAsync(p => p.IdPanier == cartId && p.IdUtilisateur == null);
+                            
+                            if (panier != null)
+                            {
+                                panier.IdUtilisateur = userId;
+                                _context.Update(panier);
+                                await _context.SaveChangesAsync();
+                            }
+                        }
+                    }
+
+                    if (panier == null)
+                    {
+                        panier = new Panier { IdUtilisateur = userId, DateCreation = DateTime.Now };
+                        _context.Paniers.Add(panier);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+            }
+            else
+            {
+                // 2. Anonymous user - check cookie
+                if (Request.Cookies.TryGetValue("NatureMarketCartId", out string cartIdStr) && int.TryParse(cartIdStr, out int cartId))
+                {
+                    panier = await _context.Paniers
+                        .Include(p => p.Articles).ThenInclude(a => a.Variante).ThenInclude(v => v.Produit).ThenInclude(pr => pr.Images)
+                        .FirstOrDefaultAsync(p => p.IdPanier == cartId);
+                }
+
+                if (panier == null)
+                {
+                    panier = new Panier { DateCreation = DateTime.Now };
+                    _context.Paniers.Add(panier);
+                    await _context.SaveChangesAsync();
+                    
+                    // Set cookie
+                    Response.Cookies.Append("NatureMarketCartId", panier.IdPanier.ToString(), new CookieOptions
+                    {
+                        Expires = DateTime.Now.AddDays(30),
+                        HttpOnly = true,
+                        IsEssential = true
+                    });
+                }
+            }
+
+            return panier;
+        }
+
         public async Task<IActionResult> Index()
         {
-            if (!User.Identity.IsAuthenticated)
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
-            var userId = GetUserId();
-            var panier = await _context.Paniers
-                .Include(p => p.Articles)
-                    .ThenInclude(a => a.Variante)
-                        .ThenInclude(v => v.Produit)
-                            .ThenInclude(pr => pr.Images)
-                .FirstOrDefaultAsync(p => p.IdUtilisateur == userId);
-
-            if (panier == null)
-            {
-                panier = new Panier { IdUtilisateur = userId };
-                _context.Paniers.Add(panier);
-                await _context.SaveChangesAsync();
-            }
-
-            ViewBag.CartCount = panier.Articles.Sum(a => a.Quantite);
+            var panier = await GetPanierAsync();
             return View(panier);
         }
 
         [HttpPost]
-        [IgnoreAntiforgeryToken]
-        public async Task<IActionResult> Add(int? productId, int varianteId = 0, int quantite = 1)
+        public async Task<IActionResult> Ajouter(int idProduit, int idVariante, int quantite = 1)
         {
-            if (!User.Identity.IsAuthenticated)
+            var panier = await GetPanierAsync();
+
+            var article = panier.Articles.FirstOrDefault(a => a.IdVariante == idVariante);
+
+            if (article != null)
             {
-                return Json(new { success = false, message = "Veuillez vous connecter" });
-            }
-
-            var userId = GetUserId();
-            var panier = await _context.Paniers
-                .Include(p => p.Articles)
-                .FirstOrDefaultAsync(p => p.IdUtilisateur == userId);
-
-            if (panier == null)
-            {
-                panier = new Panier { IdUtilisateur = userId };
-                _context.Paniers.Add(panier);
-                await _context.SaveChangesAsync();
-            }
-
-            if (varianteId == 0 && productId.HasValue)
-            {
-                var variante = await _context.VariantesProduit
-                    .FirstOrDefaultAsync(v => v.IdProduit == productId.Value && v.QuantiteStock > 0);
-
-                if (variante == null)
-                {
-                    return Json(new { success = false, message = "Produit non disponible" });
-                }
-
-                varianteId = variante.IdVariante;
-            }
-            else if (!productId.HasValue && varianteId == 0)
-            {
-                return Json(new { success = false, message = "Produit non spécifié" });
-            }
-
-            var articleExistant = panier.Articles.FirstOrDefault(a => a.IdVariante == varianteId);
-
-            if (articleExistant != null)
-            {
-                articleExistant.Quantite += quantite;
+                article.Quantite += quantite;
+                _context.ArticlesPanier.Update(article);
             }
             else
             {
-                panier.Articles.Add(new ArticlePanier
+                // Verify variant exists and has stock
+                var variante = await _context.VariantesProduit.FindAsync(idVariante);
+                if (variante == null) return NotFound("Variante non trouvée");
+                if (variante.QuantiteStock < quantite) return BadRequest("Stock insuffisant");
+
+                article = new ArticlePanier
                 {
                     IdPanier = panier.IdPanier,
-                    IdVariante = varianteId,
+                    IdVariante = idVariante,
                     Quantite = quantite
-                });
+                };
+                _context.ArticlesPanier.Add(article);
             }
 
             await _context.SaveChangesAsync();
-            return Json(new { success = true, message = "Produit ajouté au panier" });
+            TempData["SuccessMessage"] = "Produit ajouté au panier avec succès !";
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateQuantity(int articleId, int quantite)
+        {
+            var article = await _context.ArticlesPanier.FindAsync(articleId);
+            if (article == null) return NotFound();
+
+            if (quantite <= 0)
+            {
+                _context.ArticlesPanier.Remove(article);
+            }
+            else
+            {
+                // Check stock if needed (optional for now)
+                article.Quantite = quantite;
+                _context.ArticlesPanier.Update(article);
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok();
         }
 
         [HttpPost]
@@ -109,31 +157,7 @@ namespace ECommerceApp.Controllers
                 _context.ArticlesPanier.Remove(article);
                 await _context.SaveChangesAsync();
             }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> UpdateQuantity(int articleId, int quantite)
-        {
-            var article = await _context.ArticlesPanier.FindAsync(articleId);
-            if (article != null && quantite > 0)
-            {
-                article.Quantite = quantite;
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        private int GetUserId()
-        {
-            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-            if (userIdClaim != null)
-            {
-                return int.Parse(userIdClaim.Value);
-            }
-            return 0;
+            return RedirectToAction("Index");
         }
     }
 }

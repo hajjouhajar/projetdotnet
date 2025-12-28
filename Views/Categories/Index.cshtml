@@ -1,112 +1,67 @@
-@model List<Categorie>
+@model IEnumerable<ECommerceApp.Models.Categorie>
+
 @{
-    ViewData["Title"] = "Nos Catégories";
+    ViewData["Title"] = "Toutes les Catégories";
 }
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewData["Title"]</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold mb-3">Nos Univers Produits</h1>
+        <p class="lead text-muted">Découvrez notre catalogue par thématique</p>
+        <div class="mx-auto" style="width: 80px; height: 4px; background: var(--nature-green); border-radius: 2px;"></div>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Produits" asp-action="Index" asp-route-categoryId="@item.IdCategorie" class="text-decoration-none text-dark">
+                    <div class="category-card card h-100 border-0 shadow-sm overflow-hidden position-relative" style="border-radius: 20px;">
+                        <div class="category-img-wrapper" style="height: 250px; overflow: hidden;">
+                            @if (!string.IsNullOrEmpty(item.UrlImage))
+                            {
+                                <img src="@item.UrlImage" class="card-img-top w-100 h-100" style="object-fit: cover; transition: transform 0.5s ease;" alt="@item.Nom">
+                            }
+                            else
+                            {
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
+                                    <i class="fas fa-leaf fa-4x opacity-25"></i>
+                                </div>
+                            }
+                            @if (item.IdCategorieParent != null)
+                            {
+                                <div class="position-absolute top-0 end-0 m-3 px-3 py-1 bg-white rounded-pill shadow-sm small fw-bold text-primary">
+                                    Sous-catégorie de @(item.CategorieParent?.Nom ?? "Parent")
+                                </div>
+                            }
+                        </div>
+                        <div class="card-body p-4 text-center">
+                            <h3 class="h4 fw-bold mb-2">@item.Nom</h3>
+                            <p class="text-muted small mb-3">@item.Description</p>
+                            <span class="btn btn-outline-primary btn-sm rounded-pill px-4">Parcourir</span>
+                        </div>
+                        <div class="category-overlay position-absolute top-0 start-0 w-100 h-100" style="background: rgba(126, 159, 112, 0); transition: background 0.3s ease;"></div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
     <style>
-        :root {
-            --primary-amber: #D4A650;
-            --secondary-green: #8B9B6E;
-            --accent-gold: #B8860B;
-            --light-cream: #F5F1E8;
-            --dark-brown: #5C4A33;
-            --warm-white: #FFF8E7;
+        .category-card:hover .card-img-top {
+            transform: scale(1.1);
         }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--warm-white);
-            color: var(--dark-brown);
+        .category-card:hover .category-overlay {
+            background: rgba(126, 159, 112, 0.05);
         }
-
-        .categories-header {
-            background: linear-gradient(135deg, var(--primary-amber) 0%, var(--secondary-green) 100%);
-            padding: 60px 0;
-            color: white;
-            margin-bottom: 40px;
-        }
-
         .category-card {
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            cursor: pointer;
-            margin-bottom: 30px;
-            height: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-
         .category-card:hover {
             transform: translateY(-10px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-        }
-
-        .category-image {
-            width: 100%;
-            height: 250px;
-            object-fit: cover;
-        }
-
-        .category-content {
-            padding: 25px;
-            text-align: center;
-        }
-
-        .category-content h3 {
-            color: var(--dark-brown);
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .category-content p {
-            color: var(--secondary-green);
-            font-size: 1rem;
-        }
-
-        .product-count {
-            color: var(--primary-amber);
-            font-weight: 600;
-            margin-top: 10px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
         }
     </style>
-</head>
-<body>
-    <div class="categories-header">
-        <div class="container">
-            <h1 class="text-center mb-3"><i class="fas fa-tags"></i> Nos Catégories</h1>
-            <p class="text-center">Découvrez notre sélection de produits par catégorie</p>
-        </div>
-    </div>
-
-    <div class="container">
-        <div class="row">
-            @foreach (var categorie in Model)
-            {
-                <div class="col-md-4 col-sm-6">
-                    <div class="category-card" onclick="window.location.href='/Produits/Categorie/@categorie.IdCategorie'">
-                        <img src="@(categorie.UrlImage ?? "/images/default-category.jpg")" alt="@categorie.Nom" class="category-image">
-                        <div class="category-content">
-                            <h3>@categorie.Nom</h3>
-                            <p>@categorie.Description</p>
-                            <div class="product-count">
-                                <i class="fas fa-box"></i> @categorie.Produits.Count produit(s)
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-    </div>
-</body>
-</html>
-
+}
