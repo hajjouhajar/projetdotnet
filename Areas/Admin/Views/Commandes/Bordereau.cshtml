@@ -12,6 +12,7 @@
     <title>Bordereau de Livraison #@Model.IdCommande</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
     <style>
         @@media print {
             .no-print { display: none !important; }
@@ -28,141 +29,282 @@
             background-color: white;
             padding: 40px;
             margin: 20px auto;
-            max-width: 800px;
+            max-width: 900px;
             box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            border-top: 10px solid #7E9F70; /* Nature Green */
+            border-top: 10px solid #7E9F70;
         }
         .header-logo {
             font-size: 2rem;
             font-weight: bold;
             color: #5C4A33;
         }
+        .logo-img {
+            max-width: 180px;
+            height: auto;
+            margin-bottom: 15px;
+        }
         .info-label {
             font-weight: bold;
             color: #666;
             font-size: 0.85rem;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .info-value {
             font-size: 1.1rem;
             margin-bottom: 15px;
         }
-        .table thead th {
+        .info-box {
             background-color: #f8f9fa;
-            border-bottom: 2px solid #dee2e6;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #7E9F70;
+            margin-bottom: 20px;
+        }
+        .table thead th {
+            background-color: #7E9F70;
+            color: white;
+            border-bottom: 2px solid #6a8a5f;
+            font-weight: 600;
+        }
+        .product-row:nth-child(even) {
+            background-color: #f8f9fa;
         }
         .signature-box {
-            height: 120px;
-            border: 1px solid #dee2e6;
+            height: 100px;
+            border: 2px dashed #dee2e6;
             margin-top: 10px;
             background-color: #fafafa;
+            border-radius: 8px;
+        }
+        .barcode-section {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed #ddd;
+            margin: 30px 0;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        .barcode {
+            font-family: 'Libre Barcode 128', cursive;
+            font-size: 64px;
+            letter-spacing: 2px;
+            color: #333;
         }
         .footer-text {
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             color: #999;
             text-align: center;
-            margin-top: 50px;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .total-box {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #7E9F70;
+        }
+        .stamp-area {
+            min-height: 100px;
+            border: 2px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fafafa;
+            border-radius: 8px;
+        }
+        .delivery-instructions {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .priority-badge {
+            display: inline-block;
+            background-color: #dc3545;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-left: 10px;
         }
     </style>
 </head>
 <body>
+    <!-- Boutons de contrôle -->
     <div class="container no-print mt-4 text-center">
-        <button id="downloadPdfBtn" class="btn btn-primary btn-lg px-5 shadow-sm me-3">
+        <button id="downloadPdfBtn" class="btn btn-success btn-lg px-5 shadow-sm me-3">
             <i class="fas fa-file-pdf me-2"></i> Télécharger le Bordereau (PDF)
         </button>
         <button onclick="window.print()" class="btn btn-outline-secondary btn-lg px-5 shadow-sm">
             <i class="fas fa-print me-2"></i> Imprimer
         </button>
-        <p id="status-msg" class="mt-2 text-muted small">Le téléchargement commencera automatiquement dans quelques secondes...</p>
+        <p id="status-msg" class="mt-3 text-muted small">
+            <i class="fas fa-info-circle me-1"></i> Le téléchargement commencera automatiquement dans quelques secondes...
+        </p>
     </div>
 
     <div id="bordereau-content">
         <div class="bordereau-container">
-            <!-- Header -->
-            <div class="row mb-5 align-items-center">
+            <!-- En-tête avec Logo -->
+            <div class="row mb-4 align-items-center">
                 <div class="col-6">
-                    <div class="header-logo">
+                    <!-- Option 1: Si vous avez un logo -->
+                    <img src="/images/logo.png" alt="NatureMarket Logo" class="logo-img">
+                    <!-- Option 2: Si pas de logo, décommentez ci-dessous -->
+                    <!-- <div class="header-logo">
                         <i class="fas fa-leaf text-success me-2"></i>NatureMarket
-                    </div>
-                    <div class="text-muted small">
-                        Av. Mohammed V, Marrakech, Maroc<br>
-                        Tél : +212 5 22 XX XX XX<br>
-                        Email : contact@naturemarket.ma
+                    </div> -->
+                    <div class="text-muted small mt-2">
+                        <i class="fas fa-map-marker-alt me-1"></i> Av. Mohammed V, Marrakech, Maroc<br>
+                        <i class="fas fa-phone me-1"></i> Tél : +212 5 22 XX XX XX<br>
+                        <i class="fas fa-envelope me-1"></i> Email : contact@naturemarket.ma<br>
+                        <i class="fas fa-globe me-1"></i> www.naturemarket.ma
                     </div>
                 </div>
                 <div class="col-6 text-end">
-                    <h1 class="h3 mb-0 text-uppercase fw-bold">Bordereau de Livraison</h1>
-                    <div class="mt-2">
+                    <h1 class="h2 mb-2 text-uppercase fw-bold text-success">
+                        Bordereau de Livraison
+                    </h1>
+                    <div class="mt-3">
                         <span class="info-label">N° Bordereau :</span>
-                        <span class="fw-bold fs-5 text-primary">BL-@Model.IdCommande.ToString("D6")</span>
+                        <span class="fw-bold fs-4 text-primary">BL-@Model.IdCommande.ToString("D6")</span>
                     </div>
-                    <div>
-                        <span class="info-label">Date :</span>
-                        <span>@DateTime.Now.ToString("dd/MM/yyyy")</span>
+                    <div class="mt-2">
+                        <span class="info-label">Date d'émission :</span>
+                        <span class="fw-bold">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
                     </div>
-                </div>
-            </div>
-
-            <hr class="mb-5">
-
-            <!-- Info Section -->
-            <div class="row mb-5">
-                <div class="col-6">
-                    <div class="info-label">Destinataire</div>
-                    <div class="info-value">
-                        <strong class="fs-5">@Model.Utilisateur.Prenom @Model.Utilisateur.Nom</strong><br>
-                        <div class="mt-2">
-                            <i class="fas fa-map-marker-alt text-muted me-2"></i> @Model.AdresseLivraisonSnapshot
-                        </div>
-                        <div>
-                            <i class="fas fa-phone text-muted me-2"></i> @Model.Utilisateur.Telephone
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="info-label">Détails de Livraison</div>
-                    <div class="info-value">
-                        <div class="mb-2">
-                            <strong>Livreur :</strong> @nomLivreur
-                        </div>
-                        <div>
-                            <strong>Mode :</strong> @(Model.ModeLivraison?.Nom ?? "Standard")
-                        </div>
-                        <div>
-                            <strong>Réf. Commande :</strong> #@Model.IdCommande
-                        </div>
+                    <div class="mt-2">
+                        <span class="info-label">Statut :</span>
+                        <span class="badge bg-warning text-dark">@Model.Statut</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Items Table -->
-            <div class="mb-5">
-                <h5 class="fw-bold mb-3 border-bottom pb-2">📦 Articles à livrer</h5>
+            <hr class="mb-4" style="border-top: 2px solid #7E9F70;">
+
+            <!-- Informations Destinataire et Livraison -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-label mb-3">
+                            <i class="fas fa-user me-2"></i>Destinataire
+                        </div>
+                        <div class="info-value">
+                            <strong class="fs-5 text-primary">@Model.Utilisateur.Prenom @Model.Utilisateur.Nom</strong><br>
+                            <div class="mt-3">
+                                <i class="fas fa-map-marker-alt text-success me-2"></i>
+                                <strong>Adresse :</strong><br>
+                                <span class="ms-4">@Html.Raw(Model.AdresseLivraisonSnapshot.Replace("\n", "<br>"))</span>
+                            </div>
+                            <div class="mt-2">
+                                <i class="fas fa-phone text-success me-2"></i>
+                                <strong>Tél :</strong> @Model.Utilisateur.Telephone
+                            </div>
+                            <div class="mt-2">
+                                <i class="fas fa-envelope text-success me-2"></i>
+                                <strong>Email :</strong> @Model.Utilisateur.Email
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-label mb-3">
+                            <i class="fas fa-shipping-fast me-2"></i>Détails de Livraison
+                        </div>
+                        <div class="info-value">
+                            <div class="mb-2">
+                                <i class="fas fa-user-tie text-success me-2"></i>
+                                <strong>Livreur assigné :</strong><br>
+                                <span class="ms-4 fs-5 text-primary">@nomLivreur</span>
+                            </div>
+                            <div class="mb-2 mt-3">
+                                <i class="fas fa-truck text-success me-2"></i>
+                                <strong>Mode de livraison :</strong><br>
+                                <span class="ms-4">@(Model.ModeLivraison?.Nom ?? "Standard")</span>
+                            </div>
+                            <div class="mb-2">
+                                <i class="fas fa-clock text-success me-2"></i>
+                                <strong>Délai estimé :</strong><br>
+                                <span class="ms-4">@(Model.ModeLivraison?.DelaiEstime ?? "3-5 jours")</span>
+                            </div>
+                            <div class="mb-2">
+                                <i class="fas fa-receipt text-success me-2"></i>
+                                <strong>Réf. Commande :</strong> #@Model.IdCommande
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.NumeroSuivi))
+                            {
+                                <div class="mb-2">
+                                    <i class="fas fa-barcode text-success me-2"></i>
+                                    <strong>N° Suivi :</strong> @Model.NumeroSuivi
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions de livraison -->
+            <div class="delivery-instructions">
+                <h6 class="fw-bold mb-2">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Instructions importantes
+                </h6>
+                <ul class="mb-0 small">
+                    <li>Vérifier l'état de chaque article avant de signer le bordereau</li>
+                    <li>Ne pas accepter un colis endommagé ou incomplet</li>
+                    <li>Tout litige doit être mentionné et signé par le livreur sur ce document</li>
+                    <li>Conserver ce bordereau comme preuve de livraison</li>
+                </ul>
+            </div>
+
+            <!-- Tableau des Articles -->
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3 pb-2 border-bottom border-success">
+                    <i class="fas fa-boxes me-2 text-success"></i>Articles à livrer
+                </h5>
                 <table class="table table-bordered align-middle">
                     <thead>
                         <tr>
                             <th style="width: 60px;" class="text-center">#</th>
                             <th>Désignation du produit</th>
-                            <th style="width: 120px;" class="text-center">Quantité</th>
-                            <th style="width: 120px;" class="text-center">Contrôle</th>
+                            <th style="width: 100px;" class="text-center">Qté</th>
+                            <th style="width: 120px;" class="text-end">Prix Unit.</th>
+                            <th style="width: 120px;" class="text-end">Total</th>
+                            <th style="width: 80px;" class="text-center">✓</th>
                         </tr>
                     </thead>
                     <tbody>
                         @{ int i = 1; }
                         @foreach (var item in Model.Lignes)
                         {
-                            <tr>
-                                <td class="text-center">@i</td>
+                            <tr class="product-row">
+                                <td class="text-center fw-bold">@i</td>
                                 <td>
-                                    <strong>@item.Variante.Produit.Nom</strong><br>
+                                    <strong class="text-dark">@item.Variante.Produit.Nom</strong><br>
                                     <span class="text-muted small">
-                                        @if (!string.IsNullOrEmpty(item.Variante.Couleur)) { <span>Couleur: @item.Variante.Couleur</span> }
-                                        @if (!string.IsNullOrEmpty(item.Variante.Taille)) { <span> | Taille: @item.Variante.Taille</span> }
-                                        | SKU: @item.Variante.CodeSKU
+                                        @if (!string.IsNullOrEmpty(item.Variante.Couleur))
+                                        {
+                                            <span><i class="fas fa-palette me-1"></i>@item.Variante.Couleur</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.Variante.Taille))
+                                        {
+                                            <span> | <i class="fas fa-ruler me-1"></i>@item.Variante.Taille</span>
+                                        }
+                                        <br>SKU: @item.Variante.CodeSKU
                                     </span>
                                 </td>
-                                <td class="text-center fw-bold">@item.Quantite</td>
-                                <td class="text-center text-muted">□</td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary fs-6">@item.Quantite</span>
+                                </td>
+                                <td class="text-end">@item.PrixUnitaire.ToString("N2") DH</td>
+                                <td class="text-end fw-bold text-success">@((item.Quantite * item.PrixUnitaire).ToString("N2")) DH</td>
+                                <td class="text-center">
+                                    <div style="width: 30px; height: 30px; border: 2px solid #ccc; display: inline-block; border-radius: 4px;"></div>
+                                </td>
                             </tr>
                             i++;
                         }
@@ -170,34 +312,92 @@
                 </table>
             </div>
 
-            <!-- Signatures -->
-            <div class="row mt-5 pt-4">
-                <div class="col-4">
-                    <div class="info-label text-center">Cachet Entreprise</div>
-                    <div class="signature-box mt-2 d-flex align-items-center justify-content-center text-muted small opacity-50">
-                        Sceau de NatureMarket
+            <!-- Récapitulatif des montants -->
+            <div class="row mb-4">
+                <div class="col-md-7">
+                    <div class="p-3 bg-light rounded">
+                        <h6 class="fw-bold mb-2">
+                            <i class="fas fa-comment-dots me-2"></i>Notes / Observations
+                        </h6>
+                        <div style="min-height: 80px; border: 1px solid #ddd; background: white; padding: 10px; border-radius: 4px;">
+                            <small class="text-muted">Espace réservé aux commentaires du livreur ou du client...</small>
+                        </div>
                     </div>
                 </div>
-                <div class="col-4 text-center">
-                    <div class="info-label">Signature Livreur</div>
-                    <div class="signature-box mt-2"></div>
-                </div>
-                <div class="col-4 text-center">
-                    <div class="info-label">Signature Client</div>
-                    <div class="signature-box mt-2"></div>
-                    <p class="small text-muted mt-1 italic">"Bon pour réception"</p>
+                <div class="col-md-5">
+                    <table class="table table-sm mb-0">
+                        <tr>
+                            <td class="text-end"><strong>Sous-total articles :</strong></td>
+                            <td class="text-end" style="width: 140px;">@(Model.MontantTotal - Model.FraisLivraison).ToString("N2") DH</td>
+                        </tr>
+                        <tr>
+                            <td class="text-end"><strong>Frais de livraison :</strong></td>
+                            <td class="text-end">@Model.FraisLivraison.ToString("N2") DH</td>
+                        </tr>
+                        <tr class="total-box">
+                            <td class="text-end"><strong class="fs-5">TOTAL À RÉGLER :</strong></td>
+                            <td class="text-end"><strong class="fs-4 text-success">@Model.MontantTotal.ToString("N2") DH</strong></td>
+                        </tr>
+                    </table>
+                    <div class="text-center mt-3">
+                        <span class="badge bg-info text-dark">Paiement à la livraison</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Footer -->
+            <!-- Code-barres -->
+            <div class="barcode-section">
+                <div class="barcode">*@Model.IdCommande.ToString("D6")*</div>
+                <small class="text-muted d-block mt-2">
+                    <i class="fas fa-qrcode me-1"></i>Scannez pour suivre la commande en ligne
+                </small>
+            </div>
+
+            <!-- Signatures -->
+            <div class="row mt-4">
+                <div class="col-md-4 text-center">
+                    <div class="info-label mb-2">
+                        <i class="fas fa-stamp me-2"></i>Cachet Entreprise
+                    </div>
+                    <div class="stamp-area">
+                        <div class="text-center">
+                            <i class="fas fa-certificate text-success" style="font-size: 48px; opacity: 0.2;"></i>
+                            <p class="small text-muted mb-0 mt-2">Sceau de NatureMarket</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="info-label mb-2">
+                        <i class="fas fa-pen me-2"></i>Signature Livreur
+                    </div>
+                    <div class="signature-box"></div>
+                    <p class="small text-muted mt-2 mb-0">
+                        Nom: ___________________<br>
+                        Date: ___________________
+                    </p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="info-label mb-2">
+                        <i class="fas fa-user-check me-2"></i>Signature Client
+                    </div>
+                    <div class="signature-box"></div>
+                    <p class="small fst-italic mt-2 mb-0">
+                        "Bon pour réception conforme"<br>
+                        Date: ___________________
+                    </p>
+                </div>
+            </div>
+
+            <!-- Pied de page -->
             <div class="footer-text">
-                NatureMarket - Plateforme leader de produits naturels au Maroc. Merci de votre confiance.<br>
-                Tout litige relatif à la livraison doit être mentionné sur ce bordereau.
+                <strong>NatureMarket</strong> - Plateforme leader de produits naturels et bio au Maroc<br>
+                Merci de votre confiance | Service Client: +212 5 22 XX XX XX | support@naturemarket.ma<br>
+                <small>Document généré automatiquement le @DateTime.Now.ToString("dd/MM/yyyy à HH:mm")</small>
             </div>
         </div>
     </div>
 
-    <!-- Utilisation d'une version spécifique et stable de html2pdf -->
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
     
     <script>
@@ -207,8 +407,8 @@
             const element = document.getElementById('bordereau-content');
             
             if (typeof html2pdf === 'undefined') {
-                status.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i> Erreur de chargement. Veuillez utiliser le bouton "Imprimer".';
-                status.className = 'mt-2 text-danger fw-bold';
+                status.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Erreur de chargement. Veuillez utiliser le bouton "Imprimer".';
+                status.className = 'mt-3 text-danger fw-bold';
                 if (!auto) window.print();
                 return;
             }
@@ -216,27 +416,26 @@
             try {
                 if (!auto) {
                     btn.disabled = true;
-                    status.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Préparation du document...';
-                    status.className = 'mt-2 text-primary fw-bold';
+                    status.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Génération du PDF en cours...';
+                    status.className = 'mt-3 text-primary fw-bold';
                 }
 
                 const opt = {
-                    margin:       10,
-                    filename:     'Bordereau_@(Model.IdCommande.ToString("D6")).pdf',
-                    image:        { type: 'jpeg', quality: 0.95 },
-                    html2canvas:  { scale: 1.5, useCORS: true, logging: false },
-                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                    margin:       [10, 10, 10, 10],
+                    filename:     'Bordereau_Livraison_@(Model.IdCommande.ToString("D6"))_@(DateTime.Now.ToString("yyyyMMdd")).pdf',
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true, logging: false, letterRendering: true },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }
                 };
 
                 await html2pdf().set(opt).from(element).save();
                 
-                status.innerHTML = '<i class="fas fa-check-circle me-2"></i> Téléchargement réussi !';
-                status.className = 'mt-2 text-success fw-bold';
+                status.innerHTML = '<i class="fas fa-check-circle me-2"></i>Téléchargement réussi ! Le PDF a été enregistré.';
+                status.className = 'mt-3 text-success fw-bold';
             } catch (error) {
-                console.error('PDF Error:', error);
-                status.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i> Le téléchargement a échoué. Ouverture de la fenêtre d\'impression...';
-                status.className = 'mt-2 text-warning fw-bold';
-                // Fallback automatique sur l'impression native si le PDF échoue
+                console.error('Erreur PDF:', error);
+                status.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Le téléchargement a échoué. Ouverture de la fenêtre d\'impression...';
+                status.className = 'mt-3 text-warning fw-bold';
                 if (!auto) {
                     setTimeout(() => window.print(), 1000);
                 }
@@ -247,12 +446,12 @@
 
         document.getElementById('downloadPdfBtn').addEventListener('click', () => generatePDF(false));
 
-        // Au chargement, on attend un peu pour être sûr que tout (CSS/Fonts) soit prêt
+        // Génération automatique au chargement (après 2 secondes)
         window.addEventListener('load', function() {
-            console.log('Page chargée, tentative de PDF automatique...');
+            console.log('Page chargée, préparation du PDF automatique...');
             setTimeout(() => {
                 generatePDF(true).catch(err => {
-                    console.log('Auto-PDF failed, waiting for user click.');
+                    console.log('PDF automatique échoué, en attente d\'action utilisateur.');
                 });
             }, 2000);
         });

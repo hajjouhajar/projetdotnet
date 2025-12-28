@@ -1,4 +1,4 @@
-@model List<ECommerceApp.Models.Utilisateur>
+ï»¿@model List<ECommerceApp.Models.Utilisateur>
 @{
     ViewData["Title"] = "Gestion des Clients";
 }
@@ -37,10 +37,10 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Nom</th>
-                                <th>Prénom</th>
+                                <th>PrÃ©nom</th>
                                 <th>Email</th>
-                                <th>Téléphone</th>
-                                <th>Rôle</th>
+                                <th>TÃ©lÃ©phone</th>
+                                <th>RÃ´le</th>
                                 <th>Statut</th>
                                 <th class="text-center">Actions</th>
                             </tr>
@@ -77,7 +77,7 @@
                                     <td class="text-center">
                                         <a href="/Admin/Utilisateurs/Details/@u.IdUtilisateur"
                                            class="btn btn-sm btn-info">
-                                            <i class="fas fa-eye"></i> Détails
+                                            <i class="fas fa-eye"></i> DÃ©tails
                                         </a>
                                         <form method="post"
                                               action="/Admin/Utilisateurs/ChangerStatut/@u.IdUtilisateur"
@@ -86,7 +86,7 @@
                                             <button type="submit"
                                                     class="btn btn-sm @(u.EstActif ? "btn-warning" : "btn-success")">
                                                 <i class="fas fa-@(u.EstActif ? "ban" : "check")"></i>
-                                                @(u.EstActif ? "Désactiver" : "Activer")
+                                                @(u.EstActif ? "DÃ©sactiver" : "Activer")
                                             </button>
                                         </form>
                                     </td>
@@ -101,7 +101,7 @@
     else
     {
         <div class="alert alert-info">
-            <i class="fas fa-info-circle"></i> Aucun client enregistré.
+            <i class="fas fa-info-circle"></i> Aucun client enregistre.
         </div>
     }
 </div>
