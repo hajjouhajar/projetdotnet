@@ -71,6 +71,15 @@
                                     <a asp-action="Details" asp-route-id="@item.IdCommande" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm">
                                         Voir détails <i class="fas fa-arrow-right ms-1"></i>
                                     </a>
+                                    @if (item.Statut == "EnAttente")
+                                    {
+                                        <form asp-action="Annuler" asp-route-id="@item.IdCommande" method="post" class="d-inline ms-2" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette commande ?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm">
+                                                <i class="fas fa-times me-1"></i>Annuler
+                                            </button>
+                                        </form>
+                                    }
                                 </td>
                             </tr>
                         }

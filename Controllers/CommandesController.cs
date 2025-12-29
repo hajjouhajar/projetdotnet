@@ -102,5 +102,49 @@ namespace ECommerceApp.Controllers
 
             return RedirectToAction("Details", "Produits", new { id = idProduit });
         }
+
+        // POST: Commandes/Annuler/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Annuler(int id)
+        {
+             var userEmail = User.FindFirstValue(ClaimTypes.Email);
+             if (string.IsNullOrEmpty(userEmail)) return Unauthorized();
+
+            var userDb = await _context.Utilisateurs.FirstOrDefaultAsync(u => u.Email == userEmail);
+            if (userDb == null) return Forbid();
+
+            var commande = await _context.Commandes
+                .Include(c => c.Lignes)
+                .ThenInclude(l => l.Variante)
+                .FirstOrDefaultAsync(c => c.IdCommande == id);
+
+            if (commande == null) return NotFound();
+            if (commande.IdUtilisateur != userDb.IdUtilisateur) return Forbid();
+
+            if (commande.Statut == "EnAttente")
+            {
+                // Restore stock
+                foreach (var ligne in commande.Lignes)
+                {
+                    if (ligne.Variante != null)
+                    {
+                        ligne.Variante.QuantiteStock += ligne.Quantite;
+                         _context.VariantesProduit.Update(ligne.Variante);
+                    }
+                }
+
+                commande.Statut = "Annulee"; // Use "Annulee" to match the Index view logic
+                _context.Commandes.Update(commande);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Commande annulée avec succès.";
+            }
+            else
+            {
+                 TempData["ErrorMessage"] = "Impossible d'annuler cette commande car elle n'est plus en attente.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

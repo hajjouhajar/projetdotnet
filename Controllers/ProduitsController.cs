@@ -27,6 +27,7 @@ namespace ECommerceApp.Controllers
                 .Include(p => p.Categorie)
                 .Include(p => p.Images)
                 .Include(p => p.Variantes) // Needed for stock check
+                .Where(p => !p.EstSupprime)
                 .AsQueryable();
 
             // 1. Filtering
@@ -100,7 +101,7 @@ namespace ECommerceApp.Controllers
                 .Include(p => p.Variantes)
                 .Include(p => p.Avis)
                 .ThenInclude(a => a.Utilisateur)
-                .FirstOrDefaultAsync(m => m.IdProduit == id);
+                .FirstOrDefaultAsync(m => m.IdProduit == id && !m.EstSupprime);
 
             if (produit == null)
             {
@@ -120,7 +121,7 @@ namespace ECommerceApp.Controllers
             }
 
             var suggestions = await _context.Produits
-                .Where(p => p.Nom.Contains(term))
+                .Where(p => !p.EstSupprime && p.Nom.Contains(term))
                 .Select(p => p.Nom)
                 .Take(5)
                 .ToListAsync();

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+ï»¿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ECommerceApp.Data;
 using ECommerceApp.ViewModels;
@@ -59,7 +59,7 @@ namespace ECommerceApp.Controllers
             return View();
         }
 
-        // Action utilisée pour la route NotFound - Masque intentionnellement la méthode héritée
+        // Action utilisÃ©e pour la route NotFound - Masque intentionnellement la mÃ©thode hÃ©ritÃ©e
         public new IActionResult NotFound()
         {
             Response.StatusCode = 404;

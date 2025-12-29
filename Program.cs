@@ -3,39 +3,11 @@ using ECommerceApp.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
-using System.Globalization;
 
 // Configurer la licence QuestPDF (Indispensable)
 QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// ========================================================================
-// CONFIGURATION DE LA CULTURE PERSONNALISÉE
-// Dates en français (fr-FR) + Devise en Dirham (DH)
-// ========================================================================
-var customCulture = new CultureInfo("fr-FR");
-
-// Configurer le format de devise pour le Dirham marocain
-customCulture.NumberFormat.CurrencySymbol = "DH";
-customCulture.NumberFormat.CurrencyDecimalDigits = 2;
-customCulture.NumberFormat.CurrencyDecimalSeparator = ",";
-customCulture.NumberFormat.CurrencyGroupSeparator = " ";
-customCulture.NumberFormat.CurrencyPositivePattern = 3; // n DH (nombre + symbole)
-customCulture.NumberFormat.CurrencyNegativePattern = 8; // -n DH
-
-// Appliquer cette culture à toute l'application
-CultureInfo.DefaultThreadCurrentCulture = customCulture;
-CultureInfo.DefaultThreadCurrentUICulture = customCulture;
-
-// Configuration pour ASP.NET Core
-builder.Services.Configure<RequestLocalizationOptions>(options =>
-{
-    options.DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(customCulture);
-    options.SupportedCultures = new List<CultureInfo> { customCulture };
-    options.SupportedUICultures = new List<CultureInfo> { customCulture };
-});
-
 builder.Services.AddTransient<ECommerceApp.Services.IEmailService, ECommerceApp.Services.EmailService>();
 builder.Services.AddScoped<ECommerceApp.Services.IPdfService, ECommerceApp.Services.PdfService>();
 
@@ -101,9 +73,6 @@ builder.Services.AddMemoryCache();
 builder.Services.Configure<GroqSettings>(configuration.GetSection("Groq"));
 
 var app = builder.Build();
-
-// Appliquer la localisation personnalisée
-app.UseRequestLocalization();
 
 // Middleware de développement
 if (app.Environment.IsDevelopment())

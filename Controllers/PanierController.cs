@@ -91,6 +91,10 @@ namespace ECommerceApp.Controllers
         public async Task<IActionResult> Index()
         {
             var panier = await GetPanierAsync();
+            if (panier != null)
+            {
+                 panier.Articles = panier.Articles.Where(a => a.Variante.Produit != null && !a.Variante.Produit.EstSupprime).ToList();
+            }
             return View(panier);
         }
 
@@ -109,8 +113,11 @@ namespace ECommerceApp.Controllers
             else
             {
                 // Verify variant exists and has stock
-                var variante = await _context.VariantesProduit.FindAsync(idVariante);
-                if (variante == null) return NotFound("Variante non trouvée");
+                var variante = await _context.VariantesProduit
+                    .Include(v => v.Produit)
+                    .FirstOrDefaultAsync(v => v.IdVariante == idVariante);
+
+                if (variante == null || variante.Produit.EstSupprime) return NotFound("Variante non trouvée ou produit supprimé");
                 if (variante.QuantiteStock < quantite) return BadRequest("Stock insuffisant");
 
                 article = new ArticlePanier
