@@ -15,7 +15,7 @@
                     <div class="row mb-2">
                         <div class="col-md-6">@article.Variante.Produit.Nom</div>
                         <div class="col-md-2">Qté: @article.Quantite</div>
-                        <div class="col-md-4 text-end">@((article.Variante.Produit.PrixBase * article.Quantite).ToString("C"))</div>
+                        <div class="col-md-4 text-end">@((article.Variante.Produit.PrixBase * article.Quantite).ToString("N2")) DH</div>
                     </div>
                 }
             </div>
@@ -64,7 +64,7 @@
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="radio" name="idModeLivraison" value="@mode.IdModeLivraison" id="mode@(mode.IdModeLivraison)">
                         <label class="form-check-label" for="mode@(mode.IdModeLivraison)">
-                            <strong>@mode.Nom</strong> - @mode.Frais.ToString("C")<br>
+                            <strong>@mode.Nom</strong> - @mode.Frais.ToString("N2") DH<br>
                             <small class="text-muted">@mode.DelaiEstime</small>
                         </label>
                     </div>

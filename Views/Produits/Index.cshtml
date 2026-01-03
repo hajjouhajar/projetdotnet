@@ -1,4 +1,6 @@
 @model ECommerceApp.ViewModels.ProductListViewModel
+@inject ECommerceApp.Services.IPromotionService PromotionService
+
 @{
     ViewData["Title"] = "Catalogue";
 }
@@ -33,7 +35,7 @@
 
                     <!-- Prix -->
                     <div class="mb-4">
-                        <label class="form-label fw-bold small text-uppercase text-muted ls-1">Prix (€)</label>
+                        <label class="form-label fw-bold small text-uppercase text-muted ls-1">Prix (DH)</label>
                         <div class="d-flex gap-2">
                              <input type="number" name="minPrice" class="form-control rounded-pill bg-light border-0" placeholder="Min" value="@Model.CurrentMinPrice" step="10">
                              <input type="number" name="maxPrice" class="form-control rounded-pill bg-light border-0" placeholder="Max" value="@Model.CurrentMaxPrice" step="10">
@@ -124,7 +126,24 @@
                                 </p>
                                 
                                 <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
-                                    <span class="h5 fw-bold text-primary mb-0">@item.PrixBase.ToString("C")</span>
+                                    @{
+                                        var bestPromo = PromotionService.GetBestPromotion(item);
+                                        var newPrice = PromotionService.CalculateDiscountedPrice(item, bestPromo);
+                                    }
+                                    @if (bestPromo != null)
+                                    {
+                                        <div>
+                                            <span class="text-decoration-line-through text-muted small me-1">@item.PrixBase.ToString("N2") DH</span>
+                                            <span class="h5 fw-bold text-danger mb-0">@newPrice.ToString("N2") DH</span>
+                                        </div>
+                                         <div class="position-absolute top-0 start-0 m-3 px-2 py-1 bg-danger text-white rounded shadow-sm small fw-bold">
+                                            -@(bestPromo.TypeReduction == "Pourcentage" ? bestPromo.ValeurReduction.ToString("0") + "%" : bestPromo.ValeurReduction.ToString("0") + " DH")
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="h5 fw-bold text-primary mb-0">@item.PrixBase.ToString("N2") DH</span>
+                                    }
                                     <a asp-action="Details" asp-route-id="@item.IdProduit" class="btn btn-outline-primary btn-sm rounded-pill px-3">
                                         Voir <i class="fas fa-arrow-right ms-1"></i>
                                     </a>

@@ -1,0 +1,33 @@
+@model ECommerceApp.Models.Promotion
+@{
+    ViewData["Title"] = "Supprimer la Promotion";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4 text-danger">
+                        <i class="fas fa-trash-alt fa-4x"></i>
+                    </div>
+                    <h3 class="fw-bold mb-3">Êtes-vous sûr ?</h3>
+                    <p class="text-muted mb-4">
+                        Vous êtes sur le point de supprimer la promotion <strong>@Model.Nom</strong>.
+                        Cette action est irréversible.
+                    </p>
+                    
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="IdPromotion" />
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="/Admin/Promotions/Index" class="btn btn-light rounded-pill px-4">Annuler</a>
+                            <button type="submit" class="btn btn-danger rounded-pill px-4">
+                                <i class="fas fa-trash-alt me-2"></i>Confirmer la suppression
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

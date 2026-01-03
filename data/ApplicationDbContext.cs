@@ -23,6 +23,10 @@ namespace ECommerceApp.Data
         public DbSet<LigneCommande> LignesCommande { get; set; }
         public DbSet<Panier> Paniers { get; set; }
         public DbSet<ArticlePanier> ArticlesPanier { get; set; }
+        public DbSet<Promotion> Promotions { get; set; }
+        public DbSet<PromotionProduit> PromotionProduits { get; set; }
+        public DbSet<PromotionCategorie> PromotionCategories { get; set; }
+
 
 
 
@@ -42,6 +46,13 @@ namespace ECommerceApp.Data
 
             modelBuilder.Entity<Commande>()
                 .HasIndex(c => c.IdUtilisateur);
+
+            // Configuration des clés composites pour les Promotions
+            modelBuilder.Entity<PromotionProduit>()
+                .HasKey(pp => new { pp.IdPromotion, pp.IdProduit });
+
+            modelBuilder.Entity<PromotionCategorie>()
+                .HasKey(pc => new { pc.IdPromotion, pc.IdCategorie });
 
             // Seed des données initiales
             modelBuilder.Entity<ModeLivraison>().HasData(

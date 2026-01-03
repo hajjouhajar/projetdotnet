@@ -1,4 +1,6 @@
 ﻿@model HomeViewModel
+@inject ECommerceApp.Services.IPromotionService PromotionService
+
 @{
     ViewData["Title"] = "Accueil";
     // By removing Layout = null, we use _Layout.cshtml automatically
@@ -227,7 +229,24 @@
                         <h6 class="text-muted small text-uppercase mb-1">@prod.Categorie?.Nom</h6>
                         <h5 class="card-title fw-bold">@prod.Nom</h5>
                         <div class="d-flex justify-content-between align-items-center mt-3">
-                            <span class="fs-5 fw-bold text-dark">@prod.PrixBase.ToString("N2") MAD</span>
+                            @{
+                                var bestPromo = PromotionService.GetBestPromotion(prod);
+                                var newPrice = PromotionService.CalculateDiscountedPrice(prod, bestPromo);
+                            }
+                            @if (bestPromo != null)
+                            {
+                                <div>
+                                    <span class="text-decoration-line-through text-muted small me-1">@prod.PrixBase.ToString("N2") MAD</span>
+                                    <span class="fs-5 fw-bold text-danger">@newPrice.ToString("N2") MAD</span>
+                                </div>
+                                <span class="badge bg-danger position-absolute top-0 end-0 m-2">
+                                    -@(bestPromo.TypeReduction == "Pourcentage" ? bestPromo.ValeurReduction.ToString("0") + "%" : bestPromo.ValeurReduction.ToString("0") + " DH")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="fs-5 fw-bold text-dark">@prod.PrixBase.ToString("N2") MAD</span>
+                            }
                             <a href="/Produits/Details/@prod.IdProduit" class="btn btn-sm btn-outline-primary rounded-circle" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center;">
                                 <i class="fas fa-arrow-right"></i>
                             </a>

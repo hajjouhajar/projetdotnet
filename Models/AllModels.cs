@@ -98,6 +98,7 @@ namespace ECommerceApp.Models
 
         public virtual ICollection<Categorie> SousCategories { get; set; } = new List<Categorie>();
         public virtual ICollection<Produit> Produits { get; set; } = new List<Produit>();
+        public virtual ICollection<PromotionCategorie> PromotionCategories { get; set; } = new List<PromotionCategorie>();
     }
 
     public class Produit
@@ -134,6 +135,7 @@ namespace ECommerceApp.Models
         public virtual ICollection<VarianteProduit> Variantes { get; set; } = new List<VarianteProduit>();
         public virtual ICollection<ImageProduit> Images { get; set; } = new List<ImageProduit>();
         public virtual ICollection<AvisClient> Avis { get; set; } = new List<AvisClient>();
+        public virtual ICollection<PromotionProduit> PromotionProduits { get; set; } = new List<PromotionProduit>();
     }
 
     public class VarianteProduit

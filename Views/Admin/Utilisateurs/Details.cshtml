@@ -123,7 +123,7 @@
                             <small class="text-muted">Commandes</small>
                         </div>
                         <div class="col-6 mb-3">
-                            <h3 class="text-success">@montantTotal.ToString("C")</h3>
+                            <h3 class="text-success">@montantTotal.ToString("N2") DH</h3>
                             <small class="text-muted">Total d�pens�</small>
                         </div>
                     </div>
@@ -299,8 +299,8 @@
                                                                     }
                                                                 </td>
                                                                 <td>@ligne.Quantite</td>
-                                                                <td>@ligne.PrixUnitaire.ToString("C")</td>
-                                                                <td><strong>@((ligne.Quantite * ligne.PrixUnitaire).ToString("C"))</strong></td>
+                                                                <td>@ligne.PrixUnitaire.ToString("N2") DH</td>
+                                                                <td><strong>@((ligne.Quantite * ligne.PrixUnitaire).ToString("N2")) DH</strong></td>
                                                             </tr>
                                                         }
                                                     </tbody>
@@ -323,7 +323,7 @@
                                                     </p>
                                                 }
                                                 <p class="mb-0">
-                                                    <strong>Frais de livraison:</strong> @cmd.FraisLivraison.ToString("C")
+                                                    <strong>Frais de livraison:</strong> @cmd.FraisLivraison.ToString("N2") DH
                                                 </p>
                                             </div>
                                         </div>

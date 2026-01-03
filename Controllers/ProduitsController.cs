@@ -24,9 +24,10 @@ namespace ECommerceApp.Controllers
         public async Task<IActionResult> Index(string searchString, int? categoryId, decimal? minPrice, decimal? maxPrice, string brand, bool? inStock)
         {
             var query = _context.Produits
-                .Include(p => p.Categorie)
+                .Include(p => p.Categorie).ThenInclude(c => c.PromotionCategories).ThenInclude(pc => pc.Promotion)
                 .Include(p => p.Images)
                 .Include(p => p.Variantes) // Needed for stock check
+                .Include(p => p.PromotionProduits).ThenInclude(pp => pp.Promotion)
                 .Where(p => !p.EstSupprime)
                 .AsQueryable();
 
@@ -96,11 +97,12 @@ namespace ECommerceApp.Controllers
             }
 
             var produit = await _context.Produits
-                .Include(p => p.Categorie)
+                .Include(p => p.Categorie).ThenInclude(c => c.PromotionCategories).ThenInclude(pc => pc.Promotion)
                 .Include(p => p.Images)
                 .Include(p => p.Variantes)
                 .Include(p => p.Avis)
                 .ThenInclude(a => a.Utilisateur)
+                .Include(p => p.PromotionProduits).ThenInclude(pp => pp.Promotion)
                 .FirstOrDefaultAsync(m => m.IdProduit == id && !m.EstSupprime);
 
             if (produit == null)

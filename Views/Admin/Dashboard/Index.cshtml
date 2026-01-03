@@ -13,7 +13,7 @@
             <div class="card text-white bg-primary h-100 shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title text-white-50">Ventes totales</h6>
-                    <h3 class="card-text">@Model.TotalVentes.ToString("C")</h3>
+                    <h3 class="card-text">@Model.TotalVentes.ToString("N2") DH</h3>
                 </div>
             </div>
         </div>
@@ -21,7 +21,7 @@
             <div class="card text-white bg-success h-100 shadow-sm">
                 <div class="card-body">
                     <h6 class="card-title text-white-50">Ventes du mois</h6>
-                    <h3 class="card-text">@Model.VentesMoisCourant.ToString("C")</h3>
+                    <h3 class="card-text">@Model.VentesMoisCourant.ToString("N2") DH</h3>
                 </div>
             </div>
         </div>

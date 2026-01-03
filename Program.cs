@@ -10,6 +10,8 @@ QuestPDF.Settings.License = LicenseType.Community;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddTransient<ECommerceApp.Services.IEmailService, ECommerceApp.Services.EmailService>();
 builder.Services.AddScoped<ECommerceApp.Services.IPdfService, ECommerceApp.Services.PdfService>();
+builder.Services.AddScoped<ECommerceApp.Services.IPromotionService, ECommerceApp.Services.PromotionService>();
+
 
 // Configuration
 var configuration = builder.Configuration;

@@ -278,6 +278,11 @@
                         </a>
                     </li>
                     <li>
+                        <a href="/Admin/Promotions" class="@(controller == "Promotions" ? "active" : "")">
+                            <i class="fas fa-percent"></i> Promotions
+                        </a>
+                    </li>
+                    <li>
                         <a href="/Admin/Categories" class="@(controller == "Categories" ? "active" : "")">
                             <i class="fas fa-tags"></i> Catégories
                         </a>
@@ -288,9 +293,11 @@
                         </a>
                     </li>
                     <li style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1);">
-                        <a href="/">
-                            <i class="fas fa-home"></i> Retour au site
-                        </a>
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" id="sidebarLogoutForm">
+                            <button type="submit" class="btn btn-link text-decoration-none w-100 text-start" style="padding: 16px 30px; color: rgba(255,255,255,0.7); display: flex; align-items: center; border: none; background: none;">
+                                <i class="fas fa-sign-out-alt" style="width: 30px; font-size: 1.1rem; margin-right: 10px;"></i> Déconnexion
+                            </button>
+                        </form>
                     </li>
                 </ul>
             </nav>
@@ -310,11 +317,6 @@
                             <span class="fw-bold">@User.Identity.Name</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="adminDropdown">
-                            <li>
-                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                                    <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</button>
-                                </form>
-                            </li>
                         </ul>
                     </div>
                 </div>

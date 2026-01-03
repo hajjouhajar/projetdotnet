@@ -1,0 +1,114 @@
+@model ECommerceApp.Models.Promotion
+@{
+    ViewData["Title"] = "Modifier la Promotion";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-dark fw-bold mb-0">Modifier la Promotion</h2>
+        <a href="/Admin/Promotions/Index" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+            <i class="fas fa-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="IdPromotion" />
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white py-3 border-bottom border-light">
+                        <h5 class="mb-0 fw-bold text-dark">Informations Générales</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Nom" class="form-label fw-bold">Nom de la promotion</label>
+                                <input asp-for="Nom" class="form-control" />
+                                <span asp-validation-for="Nom" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CodePromo" class="form-label fw-bold">Code Promo</label>
+                                <input asp-for="CodePromo" class="form-control" />
+                                <span asp-validation-for="CodePromo" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label fw-bold">Description</label>
+                                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="DateDebut" class="form-label fw-bold">Date de début</label>
+                                <input asp-for="DateDebut" class="form-control" type="date" />
+                                <span asp-validation-for="DateDebut" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="DateFin" class="form-label fw-bold">Date de fin</label>
+                                <input asp-for="DateFin" class="form-control" type="date" />
+                                <span asp-validation-for="DateFin" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-header bg-white py-3 border-bottom border-light">
+                        <h5 class="mb-0 fw-bold text-dark">Règles de Réduction</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="TypeReduction" class="form-label fw-bold">Type de réduction</label>
+                                <select asp-for="TypeReduction" class="form-select">
+                                    <option value="Pourcentage">Pourcentage (%)</option>
+                                    <option value="MontantFixe">Montant Fixe (MAD)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="ValeurReduction" class="form-label fw-bold">Valeur</label>
+                                <input asp-for="ValeurReduction" class="form-control" type="number" step="0.01" />
+                                <span asp-validation-for="ValeurReduction" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="MontantMinCommande" class="form-label fw-bold">Min. Commande (Opt.)</label>
+                                <input asp-for="MontantMinCommande" class="form-control" type="number" step="0.01" />
+                                <span asp-validation-for="MontantMinCommande" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="EstActif">
+                                    <label class="form-check-label fw-bold" asp-for="EstActif">Actif</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white py-3 border-bottom border-light">
+                        <h5 class="mb-0 fw-bold text-dark">Ciblage</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Appliquer aux Produits</label>
+                            <select name="productIds" class="form-select" multiple size="8" asp-items="ViewBag.Produits">
+                            </select>
+                            <small class="text-muted d-block mt-1">Maintenez Ctrl pour sélectionner plusieurs.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Appliquer aux Catégories</label>
+                            <select name="categoryIds" class="form-select" multiple size="8" asp-items="ViewBag.Categories">
+                            </select>
+                            <small class="text-muted d-block mt-1">Maintenez Ctrl pour sélectionner plusieurs.</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm">
+                    <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,4 +1,6 @@
 ﻿@model ECommerceApp.Models.Produit
+@inject ECommerceApp.Services.IPromotionService PromotionService
+
 
 @{
     ViewData["Title"] = Model.Nom;
@@ -29,7 +31,27 @@
         <div class="col-md-6">
             <h1>@Model.Nom</h1>
             <p class="text-muted">@Model.Marque</p>
-            <h2 class="text-primary">@Model.PrixBase.ToString("C")</h2>
+            @{
+                var bestPromo = PromotionService.GetBestPromotion(Model);
+                var newPrice = PromotionService.CalculateDiscountedPrice(Model, bestPromo);
+            }
+            @if (bestPromo != null)
+            {
+                 <h2 class="text-danger fw-bold">
+                     @newPrice.ToString("N2") DH
+                     <span class="text-muted text-decoration-line-through fs-5 ms-2">@Model.PrixBase.ToString("N2") DH</span>
+                     <span class="badge bg-danger fs-6 align-middle ms-2">
+                         -@(bestPromo.TypeReduction == "Pourcentage" ? bestPromo.ValeurReduction.ToString("0") + "%" : bestPromo.ValeurReduction.ToString("0") + " MAD")
+                     </span>
+                 </h2>
+                 <div class="alert alert-success py-2 px-3 d-inline-block mt-2">
+                     <i class="fas fa-tag me-2"></i>Offre spéciale : <strong>@bestPromo.Nom</strong>
+                 </div>
+            }
+            else
+            {
+                <h2 class="text-primary">@Model.PrixBase.ToString("N2") DH</h2>
+            }
             
             <p class="mt-4">@Model.Description</p>
 

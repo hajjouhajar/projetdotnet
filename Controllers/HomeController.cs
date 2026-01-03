@@ -28,6 +28,8 @@ namespace ECommerceApp.Controllers
                 ProduitsMisEnAvant = await _context.Produits
                     .Include(p => p.Images)
                     .Include(p => p.Avis)
+                    .Include(p => p.PromotionProduits).ThenInclude(pp => pp.Promotion)
+                    .Include(p => p.Categorie).ThenInclude(c => c.PromotionCategories).ThenInclude(pc => pc.Promotion)
                     .Where(p => p.EstMisEnAvant && !p.EstSupprime)
                     .Take(8)
                     .ToListAsync()

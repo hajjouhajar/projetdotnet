@@ -26,7 +26,7 @@
             <tr>
                 <td>@ligne.Variante.Produit.Nom (@ligne.Variante.Couleur / @ligne.Variante.Taille)</td>
                 <td>@ligne.Quantite</td>
-                <td>@ligne.PrixUnitaire.ToString("C")</td>
+                <td>@ligne.PrixUnitaire.ToString("N2") DH</td>
                 <td>
                     @if (Model.Statut == "Livree")
                     {
